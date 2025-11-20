@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员控制面板 - 智能饮食推荐系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 15px 20px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .stat-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card .card-body {
+            padding: 25px;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .user-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .user-table th {
+            background: #f8f9fa;
+            border: none;
+            padding: 15px;
+            font-weight: 600;
+            color: #495057;
+        }
+        .user-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        .online-badge {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .offline-badge {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .admin-badge {
+            background: #cfe2ff;
+            color: #084298;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .page-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .activity-item {
+            padding: 15px;
+            border-left: 3px solid #007bff;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 0 8px 8px 0;
+        }
+        .activity-time {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        .system-health-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+        .nav-icon {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-md-2 sidebar p-0">
+                <div class="p-4 text-white">
+                    <h4 class="mb-4"><i class="bi bi-shield-lock"></i> 管理控制台</h4>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                        <i class="bi bi-speedometer2 nav-icon"></i>仪表板
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('users')">
+                        <i class="bi bi-people nav-icon"></i>用户管理
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('analytics')">
+                        <i class="bi bi-graph-up nav-icon"></i>访问分析
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('system')">
+                        <i class="bi bi-cpu nav-icon"></i>系统监控
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('activities')">
+                        <i class="bi bi-clock-history nav-icon"></i>活动日志
+                    </a>
+                    <a class="nav-link" href="/dashboard" style="margin-top: auto;">
+                        <i class="bi bi-house nav-icon"></i>返回主页
+                    </a>
+                </nav>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="col-md-10 main-content">
+                <!-- 页面头部 -->
+                <div class="page-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1 class="mb-2">管理员控制面板</h1>
+                            <p class="text-muted mb-0">系统监控和用户管理中心</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" onclick="refreshData()">
+                                <i class="bi bi-arrow-clockwise"></i> 刷新数据
+                            </button>
+                            <button class="btn btn-secondary ms-2" onclick="exportData()">
+                                <i class="bi bi-download"></i> 导出数据
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 仪表板 -->
+                <div id="dashboard-section" class="content-section">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card stat-card text-center">
+                                <div class="card-body">
+                                    <div class="stat-number text-primary" id="onlineUsers">-</div>
+                                    <div class="stat-label">在线用户</div>
+                                    <i class="bi bi-people-fill text-primary" style="font-size: 2rem; opacity: 0.3;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card text-center">
+                                <div class="card-body">
+                                    <div class="stat-number text-success" id="todayVisits">-</div>
+                                    <div class="stat-label">今日访问</div>
+                                    <i class="bi bi-calendar-check text-success" style="font-size: 2rem; opacity: 0.3;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card text-center">
+                                <div class="card-body">
+                                    <div class="stat-number text-info" id="totalUsers">-</div>
+                                    <div class="stat-label">总用户数</div>
+                                    <i class="bi bi-person-plus text-info" style="font-size: 2rem; opacity: 0.3;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card text-center">
+                                <div class="card-body">
+                                    <div class="stat-number text-warning" id="totalVisits">-</div>
+                                    <div class="stat-label">总访问量</div>
+                                    <i class="bi bi-graph-up text-warning" style="font-size: 2rem; opacity: 0.3;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="section-card">
+                                <h5 class="mb-3">访问趋势</h5>
+                                <div class="chart-container">
+                                    <canvas id="visitChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="section-card">
+                                <h5 class="mb-3">热门页面</h5>
+                                <div id="topPages">
+                                    <div class="loading">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">加载中...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户管理 -->
+                <div id="users-section" class="content-section" style="display: none;">
+                    <div class="section-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5>用户列表</h5>
+                            <div>
+                                <input type="text" class="form-control" placeholder="搜索用户..." style="width: 200px;" id="userSearch">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table user-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>用户名</th>
+                                        <th>邮箱</th>
+                                        <th>年龄</th>
+                                        <th>性别</th>
+                                        <th>健康目标</th>
+                                        <th>状态</th>
+                                        <th>管理员</th>
+                                        <th>注册时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <tr>
+                                        <td colspan="10" class="text-center">
+                                            <div class="loading">
+                                                <div class="spinner-border text-primary" role="status">
+                                                    <span class="visually-hidden">加载用户数据中...</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 访问分析 -->
+                <div id="analytics-section" class="content-section" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="section-card">
+                                <h5 class="mb-3">页面访问统计（最近7天）</h5>
+                                <div class="chart-container">
+                                    <canvas id="pageChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="section-card">
+                                <h5 class="mb-3">访问来源分析</h5>
+                                <div class="chart-container">
+                                    <canvas id="sourceChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="section-card">
+                                <h5 class="mb-3">用户活跃度</h5>
+                                <div class="chart-container">
+                                    <canvas id="activityChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 系统监控 -->
+                <div id="system-section" class="content-section" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="section-card">
+                                <h5 class="mb-3">系统资源使用</h5>
+                                <div id="systemHealth">
+                                    <div class="loading">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">加载系统数据...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="section-card">
+                                <h5 class="mb-3">在线用户详情</h5>
+                                <div id="onlineUsersList">
+                                    <div class="loading">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">加载在线用户...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 活动日志 -->
+                <div id="activities-section" class="content-section" style="display: none;">
+                    <div class="section-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5>最近活动</h5>
+                            <select class="form-select" style="width: 150px;">
+                                <option>全部类型</option>
+                                <option>登录</option>
+                                <option>注册</option>
+                                <option>页面访问</option>
+                                <option>API调用</option>
+                            </select>
+                        </div>
+                        <div id="activitiesList">
+                            <div class="loading">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">加载活动数据...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPage = 'dashboard';
+        let charts = {};
+        let dashboardData = null;
+        let usersData = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('管理员面板加载完成');
+            loadDashboardData();
+            loadUsersData();
+        });
+
+        function showSection(section) {
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.style.display = 'none';
+            });
+            document.getElementById(section + '-section').style.display = 'block';
+            document.querySelectorAll('.nav-link').forEach(el => {
+                el.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            currentPage = section;
+
+            // 根据不同页面加载相应数据
+            switch(section) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'users':
+                    if (!usersData) loadUsersData();
+                    break;
+                case 'analytics':
+                    loadAnalyticsData();
+                    break;
+                case 'system':
+                    loadSystemData();
+                    break;
+                case 'activities':
+                    loadActivitiesData();
+                    break;
+            }
+        }
+
+        function refreshData() {
+            switch(currentPage) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'users':
+                    loadUsersData();
+                    break;
+                case 'analytics':
+                    loadAnalyticsData();
+                    break;
+                case 'system':
+                    loadSystemData();
+                    break;
+                case 'activities':
+                    loadActivitiesData();
+                    break;
+            }
+        }
+
+        // 加载仪表板数据
+        async function loadDashboardData() {
+            try {
+                console.log('正在加载仪表板数据...');
+                const response = await fetch('/api/admin/dashboard');
+                const result = await response.json();
+                console.log('仪表板数据:', result);
+
+                if (result.status === 'success') {
+                    dashboardData = result.data;
+                    document.getElementById('onlineUsers').textContent = result.data.online_users || 0;
+                    document.getElementById('todayVisits').textContent = result.data.today_visits || 0;
+                    document.getElementById('totalUsers').textContent = result.data.total_users || 0;
+                    document.getElementById('totalVisits').textContent = result.data.total_visits || 0;
+
+                    if (result.data.top_pages) {
+                        updateTopPages(result.data.top_pages);
+                    }
+                    initializeVisitChart(result.data);
+                } else {
+                    console.error('仪表板数据加载失败:', result.message);
+                    showError('仪表板数据加载失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('加载仪表板数据失败:', error);
+                showError('网络错误，请检查连接');
+            }
+        }
+
+        // 加载用户数据
+        async function loadUsersData() {
+            try {
+                console.log('正在加载用户数据...');
+                const response = await fetch('/api/admin/users');
+                const result = await response.json();
+                console.log('用户数据:', result);
+
+                if (result.status === 'success') {
+                    usersData = result.data;
+                    updateUsersTable(result.data);
+                } else {
+                    console.error('用户数据加载失败:', result.message);
+                    document.getElementById('usersTableBody').innerHTML =
+                        `<tr><td colspan="10" class="text-center text-danger">加载失败: ${result.message}</td></tr>`;
+                }
+            } catch (error) {
+                console.error('加载用户数据失败:', error);
+                document.getElementById('usersTableBody').innerHTML =
+                    '<tr><td colspan="10" class="text-center text-danger">网络错误</td></tr>';
+            }
+        }
+
+        // 加载分析数据
+        async function loadAnalyticsData() {
+            try {
+                console.log('正在加载分析数据...');
+                const response = await fetch('/api/admin/page-analytics');
+                const result = await response.json();
+                console.log('分析数据:', result);
+
+                if (result.status === 'success' && result.data) {
+                    // 使用API返回的真实数据初始化图表
+                    initializeAnalyticsCharts(result.data);
+                } else {
+                    console.error('分析数据加载失败:', result.message);
+                    // 如果API失败，使用模拟数据
+                    initializeAnalyticsCharts(null);
+                }
+            } catch (error) {
+                console.error('加载分析数据失败:', error);
+                // 如果请求失败，使用模拟数据
+                initializeAnalyticsCharts(null);
+            }
+        }
+
+        // 加载系统数据
+        async function loadSystemData() {
+            try {
+                console.log('正在加载系统数据...');
+
+                // 加载系统健康状态
+                const healthResponse = await fetch('/api/admin/system-health');
+                const healthResult = await healthResponse.json();
+                console.log('系统健康数据:', healthResult);
+
+                if (healthResult.status === 'success') {
+                    updateSystemHealth(healthResult.data);
+                } else {
+                    document.getElementById('systemHealth').innerHTML =
+                        '<div class="text-danger">系统健康数据加载失败</div>';
+                }
+
+                // 加载在线用户列表
+                const usersResponse = await fetch('/api/admin/online-users');
+                const usersResult = await usersResponse.json();
+                console.log('在线用户数据:', usersResult);
+
+                if (usersResult.status === 'success') {
+                    updateOnlineUsersList(usersResult.data);
+                } else {
+                    document.getElementById('onlineUsersList').innerHTML =
+                        '<div class="text-danger">在线用户数据加载失败</div>';
+                }
+
+            } catch (error) {
+                console.error('加载系统数据失败:', error);
+                document.getElementById('systemHealth').innerHTML =
+                    '<div class="text-danger">系统数据加载失败</div>';
+                document.getElementById('onlineUsersList').innerHTML =
+                    '<div class="text-danger">在线用户数据加载失败</div>';
+            }
+        }
+
+        // 加载活动数据
+        async function loadActivitiesData() {
+            try {
+                console.log('正在加载活动数据...');
+                const response = await fetch('/api/admin/user-activities');
+                const result = await response.json();
+                console.log('活动数据:', result);
+
+                if (result.status === 'success') {
+                    updateActivitiesList(result.data);
+                } else {
+                    console.error('活动数据加载失败:', result.message);
+                    document.getElementById('activitiesList').innerHTML =
+                        '<div class="text-danger">活动数据加载失败</div>';
+                }
+            } catch (error) {
+                console.error('加载活动数据失败:', error);
+                document.getElementById('activitiesList').innerHTML =
+                    '<div class="text-danger">活动数据加载失败</div>';
+            }
+        }
+
+        function updateUsersTable(users) {
+            const tbody = document.getElementById('usersTableBody');
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center">暂无用户数据</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td><strong>${user.username}</strong></td>
+                    <td>${user.email || '未设置'}</td>
+                    <td>${user.age || '-'}</td>
+                    <td>${user.gender || '-'}</td>
+                    <td>${user.health_goal || '-'}</td>
+                    <td>${user.is_online ? '<span class="online-badge">🟢 在线</span>' : '<span class="offline-badge">🔴 离线</span>'}</td>
+                    <td>${user.is_admin ? '<span class="admin-badge">管理员</span>' : '<span class="text-muted">普通用户</span>'}</td>
+                    <td>${user.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}</td>
+                    <td>
+                        ${user.is_admin ? '<span class="text-muted">-</span>' : `
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${user.id}, '${user.username}')" title="删除用户">
+                            <i class="bi bi-trash"></i> 删除
+                        </button>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateTopPages(pages) {
+            const container = document.getElementById('topPages');
+            if (!pages || pages.length === 0) {
+                container.innerHTML = '<p class="text-muted">暂无数据</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="list-group">
+                    ${pages.map((page, index) => `
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-2">${index + 1}</span>
+                                ${page[0]}
+                            </div>
+                            <span class="badge bg-secondary rounded-pill">${page[1]}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function updateSystemHealth(healthData) {
+            const container = document.getElementById('systemHealth');
+            if (!healthData) {
+                container.innerHTML = '<div class="text-muted">暂无系统数据</div>';
+                return;
+            }
+
+            // 使用真实数据或模拟数据
+            const cpuPercent = healthData.cpu_percent !== undefined ? healthData.cpu_percent : 45;
+            const memoryPercent = healthData.memory_percent !== undefined ? healthData.memory_percent : 62;
+            const diskPercent = healthData.disk_percent !== undefined ? healthData.disk_percent : 38;
+            const dbStatus = healthData.database_status || 'OK';
+
+            // 根据使用率选择颜色
+            const getCpuColor = (percent) => percent < 50 ? 'bg-success' : percent < 80 ? 'bg-warning' : 'bg-danger';
+            const getMemoryColor = (percent) => percent < 50 ? 'bg-success' : percent < 80 ? 'bg-warning' : 'bg-danger';
+            const getDiskColor = (percent) => percent < 50 ? 'bg-info' : percent < 80 ? 'bg-warning' : 'bg-danger';
+
+            container.innerHTML = `
+                <div class="system-health-item">
+                    <span>CPU使用率</span>
+                    <div class="progress" style="width: 200px;">
+                        <div class="progress-bar ${getCpuColor(cpuPercent)}" style="width: ${cpuPercent}%;">${cpuPercent.toFixed(1)}%</div>
+                    </div>
+                </div>
+                <div class="system-health-item">
+                    <span>内存使用</span>
+                    <div class="progress" style="width: 200px;">
+                        <div class="progress-bar ${getMemoryColor(memoryPercent)}" style="width: ${memoryPercent}%;">
+                            ${memoryPercent.toFixed(1)}% ${healthData.memory_used_gb ? `(${healthData.memory_used_gb}GB/${healthData.memory_total_gb}GB)` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="system-health-item">
+                    <span>磁盘空间</span>
+                    <div class="progress" style="width: 200px;">
+                        <div class="progress-bar ${getDiskColor(diskPercent)}" style="width: ${diskPercent}%;">
+                            ${diskPercent.toFixed(1)}% ${healthData.disk_used_gb ? `(${healthData.disk_used_gb}GB/${healthData.disk_total_gb}GB)` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="system-health-item">
+                    <span>数据库状态</span>
+                    <span class="badge ${dbStatus === 'OK' ? 'bg-success' : 'bg-danger'}">${dbStatus}</span>
+                </div>
+                ${healthData.message ? `<div class="text-muted mt-2"><small>${healthData.message}</small></div>` : ''}
+            `;
+        }
+
+        function updateOnlineUsersList(onlineUsers) {
+            const container = document.getElementById('onlineUsersList');
+            if (!onlineUsers || onlineUsers.length === 0) {
+                container.innerHTML = '<div class="text-muted">当前无在线用户</div>';
+                return;
+            }
+
+            // 格式化时间
+            const formatTime = (timeStr) => {
+                if (!timeStr) return '刚刚';
+                try {
+                    const date = new Date(timeStr);
+                    const now = new Date();
+                    const diff = Math.floor((now - date) / 1000); // 秒
+                    if (diff < 60) return '刚刚';
+                    if (diff < 3600) return `${Math.floor(diff / 60)}分钟前`;
+                    if (diff < 86400) return `${Math.floor(diff / 3600)}小时前`;
+                    return date.toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                } catch (e) {
+                    return timeStr;
+                }
+            };
+
+            container.innerHTML = `
+                <div class="list-group">
+                    ${onlineUsers.map(user => `
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>用户 #${user.user_id || user.id || 'N/A'}</strong>
+                                <br>
+                                <small class="text-muted">登录时间: ${formatTime(user.login_time)}</small>
+                                ${user.last_activity ? `<br><small class="text-muted">最后活动: ${formatTime(user.last_activity)}</small>` : ''}
+                                ${user.ip_address ? `<br><small class="text-muted">IP: ${user.ip_address}</small>` : ''}
+                            </div>
+                            <span class="badge bg-primary">在线</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function updateActivitiesList(activities) {
+            const container = document.getElementById('activitiesList');
+            if (!activities || activities.length === 0) {
+                container.innerHTML = '<div class="text-muted">暂无活动记录</div>';
+                return;
+            }
+
+            container.innerHTML = activities.map(activity => {
+                // 格式化时间戳
+                let timeStr = activity.timestamp || '';
+                if (timeStr) {
+                    try {
+                        const date = new Date(timeStr);
+                        timeStr = date.toLocaleString('zh-CN', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit'
+                        });
+                    } catch (e) {
+                        // 如果解析失败，使用原始字符串
+                    }
+                }
+                
+                // 根据活动类型选择图标
+                let icon = 'bi-circle';
+                let iconColor = 'text-primary';
+                if (activity.action) {
+                    if (activity.action.includes('注册')) {
+                        icon = 'bi-person-plus';
+                        iconColor = 'text-success';
+                    } else if (activity.action.includes('登录')) {
+                        icon = 'bi-box-arrow-in-right';
+                        iconColor = 'text-info';
+                    } else if (activity.action.includes('菜单')) {
+                        icon = 'bi-calendar-check';
+                        iconColor = 'text-warning';
+                    } else if (activity.action.includes('退出')) {
+                        icon = 'bi-box-arrow-right';
+                        iconColor = 'text-secondary';
+                    }
+                }
+                
+                return `
+                <div class="activity-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <i class="bi ${icon} ${iconColor} me-2"></i>
+                            <strong>${activity.username || '未知用户'}</strong> - ${activity.action || '未知操作'}
+                            ${activity.details ? `<br><small class="text-muted">${activity.details}</small>` : ''}
+                        </div>
+                        <small class="activity-time">${timeStr}</small>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function initializeVisitChart(data) {
+            if (typeof Chart === 'undefined') { showError('图表库未加载'); return; }
+            const canvas = document.getElementById('visitChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            if (charts.visitChart) {
+                charts.visitChart.destroy();
+            }
+
+            // 使用真实数据或模拟数据
+            let labels = [];
+            let visitData = [];
+
+            if (data && data.visit_trend && data.visit_trend.length > 0) {
+                // 使用真实数据
+                labels = data.visit_trend.map(item => item.date || item.label);
+                visitData = data.visit_trend.map(item => item.visits || item.value);
+            } else {
+                // 使用模拟数据（最近7天）
+                const today = new Date();
+                const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    labels.push(weekdays[date.getDay() === 0 ? 6 : date.getDay() - 1]);
+                    visitData.push(Math.floor(Math.random() * 50) + 100);
+                }
+            }
+
+            charts.visitChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '访问量',
+                        data: visitData,
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeAnalyticsCharts(analyticsData) {
+            initializePageChart(analyticsData);
+            initializeSourceChart(analyticsData);
+            initializeActivityChart(analyticsData);
+        }
+
+        function initializePageChart(analyticsData) {
+            if (typeof Chart === 'undefined') { showError('图表库未加载'); return; }
+            const canvas = document.getElementById('pageChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            if (charts.pageChart) {
+                charts.pageChart.destroy();
+            }
+
+            // 使用真实数据或模拟数据
+            let labels = [];
+            let data = [];
+
+            if (analyticsData && analyticsData.daily_stats && analyticsData.daily_stats.length > 0) {
+                // 使用真实数据
+                labels = analyticsData.daily_stats.map(item => {
+                    const date = new Date(item.date);
+                    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+                    return `${date.getMonth() + 1}/${date.getDate()} ${weekdays[date.getDay()]}`;
+                });
+                data = analyticsData.daily_stats.map(item => item.visits);
+            } else {
+                // 使用模拟数据（最近7天）
+                const today = new Date();
+                const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    labels.push(`${date.getMonth() + 1}/${date.getDate()} ${weekdays[date.getDay()]}`);
+                    data.push(Math.floor(Math.random() * 50) + 100);
+                }
+            }
+
+            charts.pageChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '页面访问量',
+                        data: data,
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeSourceChart(analyticsData) {
+            if (typeof Chart === 'undefined') { showError('图表库未加载'); return; }
+            const canvas = document.getElementById('sourceChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            if (charts.sourceChart) {
+                charts.sourceChart.destroy();
+            }
+
+            // 使用真实数据或模拟数据
+            let labels = ['直接访问', '搜索引擎', '社交媒体', '外部链接'];
+            let data = [35, 25, 20, 20];
+
+            if (analyticsData && analyticsData.hot_pages && analyticsData.hot_pages.length > 0) {
+                // 如果有热门页面数据，使用前4个作为来源分析
+                labels = analyticsData.hot_pages.slice(0, 4).map(item => item[0]);
+                data = analyticsData.hot_pages.slice(0, 4).map(item => item[1]);
+            }
+
+            charts.sourceChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeActivityChart(analyticsData) {
+            if (typeof Chart === 'undefined') { showError('图表库未加载'); return; }
+            const canvas = document.getElementById('activityChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            if (charts.activityChart) {
+                charts.activityChart.destroy();
+            }
+
+            // 使用真实数据或模拟数据
+            let labels = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
+            let data = [5, 3, 15, 25, 20, 12];
+
+            if (analyticsData && analyticsData.daily_stats && analyticsData.daily_stats.length > 0) {
+                // 如果有每日统计数据，使用最近7天的数据
+                labels = analyticsData.daily_stats.slice(-6).map(item => {
+                    const date = new Date(item.date);
+                    return `${date.getMonth() + 1}/${date.getDate()}`;
+                });
+                data = analyticsData.daily_stats.slice(-6).map(item => item.unique_users || item.visits);
+            }
+
+            charts.activityChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '活跃用户数',
+                        data: data,
+                        backgroundColor: '#007bff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function showError(message) {
+            const errorHtml = `<div class="error-message">${message}</div>`;
+            const errorElement = document.createElement('div');
+            errorElement.innerHTML = errorHtml;
+            document.querySelector('.main-content').prepend(errorElement);
+            setTimeout(() => errorElement.remove(), 5000);
+        }
+
+        async function exportData() {
+            try {
+                const exportType = currentPage || 'dashboard';
+                console.log(`正在导出${exportType}数据...`);
+                
+                let url = '';
+                let filename = '';
+                
+                switch(exportType) {
+                    case 'dashboard':
+                        url = '/api/admin/export/dashboard';
+                        filename = `仪表盘数据_${new Date().toISOString().split('T')[0]}.xlsx`;
+                        break;
+                    case 'users':
+                        url = '/api/admin/export/users';
+                        filename = `用户数据_${new Date().toISOString().split('T')[0]}.xlsx`;
+                        break;
+                    case 'analytics':
+                        url = '/api/admin/export/analytics';
+                        filename = `访问分析数据_${new Date().toISOString().split('T')[0]}.xlsx`;
+                        break;
+                    case 'system':
+                        url = '/api/admin/export/system';
+                        filename = `系统监控数据_${new Date().toISOString().split('T')[0]}.xlsx`;
+                        break;
+                    case 'activities':
+                        url = '/api/admin/export/activities';
+                        filename = `活动日志_${new Date().toISOString().split('T')[0]}.xlsx`;
+                        break;
+                    default:
+                        url = '/api/admin/export/dashboard';
+                        filename = `数据导出_${new Date().toISOString().split('T')[0]}.xlsx`;
+                }
+                
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`导出失败: ${response.statusText}`);
+                }
+                
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(downloadUrl);
+                
+                // 显示成功消息
+                const successMsg = document.createElement('div');
+                successMsg.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+                successMsg.style.zIndex = '9999';
+                successMsg.innerHTML = `
+                    <strong>导出成功！</strong> 文件已下载: ${filename}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(successMsg);
+                setTimeout(() => successMsg.remove(), 3000);
+                
+            } catch (error) {
+                console.error('导出数据失败:', error);
+                alert(`导出失败: ${error.message}`);
+            }
+        }
+
+        async function deleteUser(userId, username) {
+            if (!confirm(`确定要删除用户 "${username}" (ID: ${userId}) 吗？\n\n此操作不可恢复！`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    // 显示成功消息
+                    const successMsg = document.createElement('div');
+                    successMsg.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+                    successMsg.style.zIndex = '9999';
+                    successMsg.innerHTML = `
+                        <strong>删除成功！</strong> 用户 "${username}" 已被删除
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    document.body.appendChild(successMsg);
+                    setTimeout(() => successMsg.remove(), 3000);
+
+                    // 重新加载用户列表
+                    loadUsersData();
+                } else {
+                    alert(`删除失败: ${result.message || '未知错误'}`);
+                }
+            } catch (error) {
+                console.error('删除用户失败:', error);
+                alert(`删除失败: ${error.message}`);
+            }
+        }
+
+        // 搜索功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('userSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    if (usersData) {
+                        const filteredUsers = usersData.filter(user =>
+                            user.username.toLowerCase().includes(searchTerm) ||
+                            (user.email && user.email.toLowerCase().includes(searchTerm))
+                        );
+                        updateUsersTable(filteredUsers);
+                    }
+                });
+            }
+        });
+
+        // 自动刷新仪表板数据
+        setInterval(() => {
+            if (currentPage === 'dashboard') {
+                loadDashboardData();
+            }
+        }, 30000); // 每30秒刷新一次
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}运动消耗 - 智能饮食推荐系统{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="d-flex">{% include '_sidebar.html' %}<div style="margin-left: 300px; padding: 40px; width: 100%;"><h1>🏃 运动消耗记录</h1><p style="color: #718096; margin-top: 10px;">记录您的运动，计算卡路里消耗</p><div style="background: white; padding: 30px; border-radius: 12px; margin-top: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);"><h3>今日运动汇总</h3><p style="margin-top: 20px; font-size: 48px; font-weight: 700; color: #667eea;">520 kcal</p><button style="margin-top: 20px; padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">+ 添加运动记录</button></div></div></div>
+{% endblock %}
+

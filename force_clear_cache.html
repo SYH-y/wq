@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>强制清除缓存并测试</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f5f5f5; padding: 40px 0; }
+        .test-image { 
+            border: 2px solid #ddd; 
+            border-radius: 10px; 
+            padding: 15px; 
+            background: white;
+            margin-bottom: 20px;
+        }
+        .test-image img {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="alert alert-warning">
+            <h4>⚠️ 重要说明</h4>
+            <p><strong>如果这个页面还显示旧图片，请按以下步骤操作：</strong></p>
+            <ol>
+                <li>按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Delete</kbd></li>
+                <li>选择"时间范围"：<strong>全部</strong></li>
+                <li>勾选：<strong>缓存的图片和文件</strong></li>
+                <li>点击"清除数据"</li>
+                <li>然后刷新此页面</li>
+            </ol>
+        </div>
+
+        <h1>实时图片测试（强制不缓存）</h1>
+        <p>当前时间戳：<span id="timestamp"></span></p>
+        
+        <div id="testResults">
+            <div class="text-center">
+                <div class="spinner-border" role="status"></div>
+                <p>加载中...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const timestamp = Date.now();
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+
+        async function testImages() {
+            const resultsDiv = document.getElementById('testResults');
+            
+            try {
+                // 强制不缓存地获取API数据
+                const apiUrl = `/api/v1/recipes/all?_nocache=${timestamp}`;
+                console.log('Fetching:', apiUrl);
+                
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: {
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('API Response:', data);
+                
+                if (!data.recipes || data.recipes.length === 0) {
+                    throw new Error('没有菜谱数据');
+                }
+                
+                const first10 = data.recipes.slice(0, 10);
+                
+                let html = '<h3 class="success">✓ API响应正常</h3>';
+                html += `<p>获取到 ${data.recipes.length} 个菜谱</p>`;
+                html += '<hr>';
+                html += '<h3>前10个菜谱的图片：</h3>';
+                
+                for (const recipe of first10) {
+                    // 强制不缓存地加载图片
+                    const imageUrl = (recipe.image_url || recipe.image || '').split('?')[0];
+                    const finalUrl = imageUrl ? `${imageUrl}?_nocache=${timestamp}` : '';
+                    
+                    html += `
+                        <div class="test-image">
+                            <h5>${recipe.id}. ${recipe.name}</h5>
+                            <p><strong>API返回的URL:</strong> <code>${recipe.image_url || recipe.image || '(空)'}</code></p>
+                            ${finalUrl ? `
+                                <img src="${finalUrl}" alt="${recipe.name}" 
+                                     onerror="this.style.border='3px solid red'; this.alt='❌ 加载失败'; console.error('图片加载失败:', '${finalUrl}');"
+                                     onload="console.log('✓ 图片加载成功:', '${finalUrl}');">
+                                <p><small>完整URL: ${finalUrl}</small></p>
+                            ` : '<p class="error">❌ 没有图片URL</p>'}
+                        </div>
+                    `;
+                }
+                
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <h4 class="error">❌ 加载失败</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 立即执行
+        testImages();
+    </script>
+</body>
+</html>
+

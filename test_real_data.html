@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>真实数据测试</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .recipe { 
+            border: 2px solid #333; 
+            padding: 20px; 
+            margin: 20px 0;
+            background: white;
+        }
+        img { max-width: 400px; border: 3px solid green; }
+        .error { border-color: red !important; }
+    </style>
+</head>
+<body>
+    <h1>真实数据测试</h1>
+    <p>当前时间: <span id="time"></span></p>
+    <div id="content">加载中...</div>
+
+<script>
+document.getElementById('time').textContent = new Date().toLocaleString();
+
+fetch('/api/v1/recipes/all?nocache=' + Date.now(), {
+    cache: 'no-store'
+}).then(r => r.json()).then(data => {
+    const recipes = data.recipes.slice(0, 5);
+    const html = recipes.map(r => {
+        let imgUrl = r.image_url || r.image || '';
+        // 确保URL是完整的，添加时间戳
+        if (imgUrl) {
+            imgUrl = imgUrl.split('?')[0] + '?t=' + Date.now() + '_' + Math.random();
+        }
+        return `
+        <div class="recipe">
+            <h3>${r.id}. ${r.name}</h3>
+            <p><strong>数据库返回的URL:</strong> <code>${r.image_url || r.image}</code></p>
+            <p><strong>实际加载的URL:</strong> <code>${imgUrl}</code></p>
+            <img src="${imgUrl}" 
+                 onload="console.log('图片加载成功:', '${imgUrl}')"
+                 onerror="console.error('图片加载失败:', '${imgUrl}'); this.className='error'; this.alt='加载失败'">
+        </div>
+    `;
+    }).join('');
+    document.getElementById('content').innerHTML = html;
+    
+    console.log('API返回的前5个菜谱:');
+    recipes.forEach(r => console.log(`${r.id}. ${r.name}: ${r.image_url}`));
+});
+</script>
+</body>
+</html>
+

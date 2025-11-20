@@ -1,0 +1,1030 @@
+{% extends "base.html" %}
+
+{% block title %}价格可视化 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+{% include '_sidebar.html' %}
+
+<div class="content-area">
+    <style>
+        .price-visualization {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .price-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .price-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .price-header p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #e74c3c;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .control-group label {
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+        
+        .control-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .price-table {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            background: #3498db;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+        }
+        
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .price-high {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .price-medium {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .price-low {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        .error {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .update-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .update-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+        
+        .update-btn:active {
+            transform: translateY(0);
+        }
+        
+        .update-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .info-banner {
+            background: linear-gradient(135deg, #e8eeff, #f8f9ff);
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .info-banner h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .info-banner h4 i {
+            margin-right: 8px;
+        }
+        
+        .info-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+        
+        .info-item strong {
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .info-item span {
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .predict-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+        
+        .predict-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .prediction-summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #e8f4f8, #f0f8ff);
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+        }
+        
+        .prediction-summary h4 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+            font-size: 16px;
+        }
+        
+        .prediction-summary .summary-item {
+            display: inline-block;
+            margin-right: 20px;
+            padding: 5px 0;
+        }
+        
+        .prediction-summary .summary-item strong {
+            color: #2c3e50;
+        }
+        
+        .prediction-summary .summary-item.up {
+            color: #e74c3c;
+        }
+        
+        .prediction-summary .summary-item.down {
+            color: #27ae60;
+        }
+    </style>
+    
+    <div class="price-visualization">
+        <div class="price-header">
+            <h1>🥬 西安蔬菜价格可视化</h1>
+            <p>实时监控西安各大批发市场的蔬菜价格变化趋势</p>
+            <div style="margin-top: 15px; display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap;">
+                <button id="updatePricesBtn" class="update-btn">
+                    <i class="bi bi-arrow-clockwise"></i> 更新今日价格
+                </button>
+                <span id="lastUpdate" style="color: #7f8c8d; font-size: 14px;">
+                    加载中...
+                </span>
+            </div>
+        </div>
+        
+        <!-- 统计卡片 -->
+        <div class="stats-cards" id="statsCards">
+            <div class="stat-card">
+                <h3 id="totalRecords">-</h3>
+                <p>总记录数</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="avgPrice">-</h3>
+                <p>平均价格 (元/公斤)</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="itemCount">-</h3>
+                <p>蔬菜品种</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="marketCount">-</h3>
+                <p>市场数量</p>
+            </div>
+        </div>
+        
+        <!-- 价格趋势图表（含AI预测）-->
+        <div class="chart-container">
+            <div class="chart-title">📈 价格趋势图 - 查看选定蔬菜在过去一段时间的价格变化（单位：元/公斤）<span style="color: #ff6b6b; margin-left: 10px;">🔮 橙色虚线为AI预测</span></div>
+            <div class="controls">
+                <div class="control-group">
+                    <label>选择蔬菜</label>
+                    <select id="vegetableSelect">
+                        <option value="">加载中...</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>选择市场</label>
+                    <select id="marketSelect">
+                        <option value="">全部市场</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>时间范围</label>
+                    <select id="timeRange">
+                        <option value="7">最近7天</option>
+                        <option value="15">最近15天</option>
+                        <option value="30" selected>最近30天</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label style="display: flex; align-items: center; gap: 8px; margin-top: 20px;">
+                        <input type="checkbox" id="showPrediction" onchange="updateTrendChart()" style="width: 18px; height: 18px; cursor: pointer;">
+                        <span style="color: #667eea; font-weight: bold;">显示未来7天AI预测</span>
+                    </label>
+                </div>
+            </div>
+            <canvas id="priceTrendChart" width="400" height="200"></canvas>
+            <div id="predictionSummary" class="prediction-summary" style="display: none;"></div>
+        </div>
+        
+        <!-- 价格分布图表 -->
+        <div class="chart-container">
+            <div class="chart-title">📊 各类蔬菜平均价格对比 - 显示每种蔬菜的平均价格（元/公斤），柱子越高价格越贵</div>
+            <canvas id="priceDistributionChart" width="400" height="200"></canvas>
+        </div>
+        
+        <!-- 市场对比图表 -->
+        <div class="chart-container">
+            <div class="chart-title">🏪 不同市场价格对比 - 对比各大批发市场的平均价格（元/公斤），帮你找到最便宜的市场</div>
+            <canvas id="marketComparisonChart" width="400" height="200"></canvas>
+        </div>
+        
+        <!-- 价格数据表格 -->
+        <div class="price-table">
+            <div class="table-header">
+                📋 最新价格明细表 - 显示最近50条价格记录，按日期降序排列
+            </div>
+            <div class="table-container">
+                <table id="priceTable">
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>市场</th>
+                            <th>蔬菜</th>
+                            <th>价格 (元/公斤)</th>
+                            <th>规格</th>
+                        </tr>
+                    </thead>
+                    <tbody id="priceTableBody">
+                        <tr>
+                            <td colspan="5" class="loading">加载中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script>
+// 注册数据标签插件
+if (window.Chart && window.ChartDataLabels) {
+    Chart.register(ChartDataLabels);
+}
+        let priceTrendChart, priceDistributionChart, marketComparisonChart;
+        let allPriceData = [];
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+            loadPriceData();
+            initializeCharts();
+            loadLastUpdateTime();
+            
+            // 添加更新按钮事件
+            document.getElementById('updatePricesBtn').addEventListener('click', updatePricesToday);
+        });
+        
+        // 加载最后更新时间
+        async function loadLastUpdateTime() {
+            try {
+                const response = await fetch('/api/v1/prices/all');
+                const data = await response.json();
+                
+                if (data.status === 'success' && data.prices.length > 0) {
+                    // 找到最新的日期
+                    const dates = data.prices.map(p => new Date(p.date));
+                    const latestDate = new Date(Math.max(...dates));
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    
+                    const lastUpdateSpan = document.getElementById('lastUpdate');
+                    if (latestDate.toDateString() === today.toDateString()) {
+                        lastUpdateSpan.innerHTML = '<i class="bi bi-check-circle-fill" style="color: #27ae60;"></i> 今日已更新 (' + latestDate.toLocaleDateString('zh-CN') + ')';
+                    } else {
+                        lastUpdateSpan.innerHTML = '<i class="bi bi-exclamation-circle-fill" style="color: #f39c12;"></i> 最后更新: ' + latestDate.toLocaleDateString('zh-CN') + ' (点击按钮更新)';
+                    }
+                }
+            } catch (error) {
+                console.error('加载更新时间失败:', error);
+                document.getElementById('lastUpdate').textContent = '无法获取更新时间';
+            }
+        }
+        
+        // 更新今日价格
+        async function updatePricesToday() {
+            const btn = document.getElementById('updatePricesBtn');
+            const originalText = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> 更新中...';
+            
+            try {
+                // 获取CSRF token
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                };
+                
+                if (csrfToken) {
+                    headers['X-CSRFToken'] = csrfToken;
+                }
+                
+                const response = await fetch('/api/v1/prices/update', {
+                    method: 'POST',
+                    headers: headers,
+                    credentials: 'same-origin',
+                    body: JSON.stringify({})
+                });
+                
+                // 检查响应类型
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('服务器返回了非JSON响应，可能是会话已过期，请刷新页面重新登录');
+                }
+                
+                const data = await response.json();
+                
+                if (response.status === 401) {
+                    alert('会话已过期，请重新登录');
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                if (data.status === 'success') {
+                    btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> 更新成功！';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                        // 重新加载数据
+                        loadStatistics();
+                        loadPriceData();
+                        loadLastUpdateTime();
+                    }, 2000);
+                } else {
+                    btn.innerHTML = '<i class="bi bi-x-circle-fill"></i> 更新失败';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }, 2000);
+                    alert('更新失败: ' + data.message);
+                }
+            } catch (error) {
+                console.error('更新价格失败:', error);
+                btn.innerHTML = '<i class="bi bi-x-circle-fill"></i> 更新失败';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }, 2000);
+                alert('更新失败: ' + error.message);
+            }
+        }
+        
+        // 加载统计信息
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/v1/prices/statistics');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const stats = data.statistics;
+                    document.getElementById('totalRecords').textContent = stats.total_count.toLocaleString();
+                    document.getElementById('avgPrice').textContent = stats.avg_price.toFixed(2);
+                    document.getElementById('itemCount').textContent = stats.item_count;
+                    document.getElementById('marketCount').textContent = stats.market_count;
+                }
+            } catch (error) {
+                console.error('加载统计信息失败:', error);
+            }
+        }
+        
+        // 加载价格数据
+        async function loadPriceData() {
+            try {
+                const response = await fetch('/api/v1/prices/all');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    allPriceData = data.prices;
+                    populateControls();
+                    updatePriceTable();
+                    updateDistributionChart();
+                    updateMarketComparisonChart();
+                } else {
+                    showError('加载价格数据失败: ' + data.message);
+                }
+            } catch (error) {
+                console.error('加载价格数据失败:', error);
+                showError('加载价格数据失败: ' + error.message);
+            }
+        }
+        
+        // 填充控制选项
+        function populateControls() {
+            // 获取所有蔬菜品种
+            const vegetables = [...new Set(allPriceData.map(p => p.item))].sort();
+            
+            // 填充趋势图的选择框
+            const vegetableSelect = document.getElementById('vegetableSelect');
+            vegetableSelect.innerHTML = '<option value="">选择蔬菜...</option>';
+            vegetables.forEach(vegetable => {
+                const option = document.createElement('option');
+                option.value = vegetable;
+                option.textContent = vegetable;
+                vegetableSelect.appendChild(option);
+            });
+            
+            // 获取所有市场
+            const markets = [...new Set(allPriceData.map(p => p.market))].sort();
+            const marketSelect = document.getElementById('marketSelect');
+            marketSelect.innerHTML = '<option value="">全部市场</option>';
+            markets.forEach(market => {
+                const option = document.createElement('option');
+                option.value = market;
+                option.textContent = market;
+                marketSelect.appendChild(option);
+            });
+            
+            // 添加事件监听器
+            vegetableSelect.addEventListener('change', updateTrendChart);
+            marketSelect.addEventListener('change', updateTrendChart);
+            document.getElementById('timeRange').addEventListener('change', updateTrendChart);
+            
+            // 默认选择第一个蔬菜并显示其趋势
+            if (vegetables.length > 0) {
+                vegetableSelect.value = vegetables[0];
+                updateTrendChart();
+            }
+        }
+        
+        // 更新价格表格
+        function updatePriceTable() {
+            const tbody = document.getElementById('priceTableBody');
+            tbody.innerHTML = '';
+            
+            // 按日期排序，显示最新的数据
+            const sortedData = allPriceData
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 50); // 只显示最新50条
+            
+            sortedData.forEach(price => {
+                const row = document.createElement('tr');
+                const priceClass = getPriceClass(price.price);
+                
+                row.innerHTML = `
+                    <td>${formatDate(price.date)}</td>
+                    <td>${price.market}</td>
+                    <td>${price.item}</td>
+                    <td class="${priceClass}">${price.price.toFixed(2)}</td>
+                    <td>${price.spec}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // 获取价格样式类
+        function getPriceClass(price) {
+            if (price > 8) return 'price-high';
+            if (price > 4) return 'price-medium';
+            return 'price-low';
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN');
+        }
+        
+        // 初始化图表
+        function initializeCharts() {
+            // 价格趋势图表
+            const trendCtx = document.getElementById('priceTrendChart').getContext('2d');
+            priceTrendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '价格 (元/公斤)',
+                        data: [],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#3498db',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        datalabels: {
+                            display: true,
+                            align: 'top',
+                            anchor: 'end',
+                            color: '#667eea',
+                            font: {
+                                weight: 'bold',
+                                size: 11
+                            },
+                            formatter: function(value) {
+                                return '¥' + value.toFixed(2);
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '价格: ¥' + context.parsed.y.toFixed(2) + '/kg';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: '价格 (元/公斤)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value.toFixed(2);
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '日期'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 价格分布图表
+            const distributionCtx = document.getElementById('priceDistributionChart').getContext('2d');
+            priceDistributionChart = new Chart(distributionCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '平均价格 (元/公斤)',
+                        data: [],
+                        backgroundColor: '#e74c3c',
+                        borderColor: '#c0392b',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        datalabels: {
+                            display: true,
+                            color: '#e74c3c',
+                            font: { weight: 'bold', size: 10 },
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: (v) => '¥' + (typeof v === 'number' ? v.toFixed(2) : v)
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => '¥' + ctx.parsed.y.toFixed(2) + '/kg'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (v) => '¥' + Number(v).toFixed(2)
+                            },
+                            title: {
+                                display: true,
+                                text: '价格 (元/公斤)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 市场对比图表
+            const marketCtx = document.getElementById('marketComparisonChart').getContext('2d');
+            marketComparisonChart = new Chart(marketCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '平均价格 (元/公斤)',
+                        data: [],
+                        backgroundColor: '#27ae60',
+                        borderColor: '#229954',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        datalabels: {
+                            display: true,
+                            color: '#229954',
+                            font: { weight: 'bold', size: 10 },
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: (v) => '¥' + (typeof v === 'number' ? v.toFixed(2) : v)
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => '¥' + ctx.parsed.y.toFixed(2) + '/kg'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (v) => '¥' + Number(v).toFixed(2)
+                            },
+                            title: {
+                                display: true,
+                                text: '价格 (元/公斤)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 更新趋势图表（含预测）
+        async function updateTrendChart() {
+            const selectedVegetable = document.getElementById('vegetableSelect').value;
+            const selectedMarket = document.getElementById('marketSelect').value;
+            const timeRange = parseInt(document.getElementById('timeRange').value);
+            const showPrediction = document.getElementById('showPrediction').checked;
+            
+            if (!selectedVegetable) {
+                priceTrendChart.data.labels = [];
+                priceTrendChart.data.datasets = [{
+                    label: '价格 (元/公斤)',
+                    data: [],
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: '#3498db',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    fill: true
+                }];
+                priceTrendChart.update();
+                document.getElementById('predictionSummary').style.display = 'none';
+                return;
+            }
+            
+            // 过滤数据
+            let filteredData = allPriceData.filter(p => p.item === selectedVegetable);
+            
+            if (selectedMarket) {
+                filteredData = filteredData.filter(p => p.market === selectedMarket);
+            }
+            
+            // 按时间过滤
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - timeRange);
+            filteredData = filteredData.filter(p => new Date(p.date) >= cutoffDate);
+            
+            // 按日期分组并计算平均价格
+            const groupedData = {};
+            filteredData.forEach(price => {
+                const date = price.date;
+                if (!groupedData[date]) {
+                    groupedData[date] = [];
+                }
+                groupedData[date].push(price.price);
+            });
+            
+            const dates = Object.keys(groupedData).sort();
+            const avgPrices = dates.map(date => {
+                const prices = groupedData[date];
+                return prices.reduce((sum, price) => sum + price, 0) / prices.length;
+            });
+            
+            // 如果勾选了预测，获取预测数据
+            if (showPrediction && avgPrices.length > 0) {
+                try {
+                    const response = await fetch(`/api/v1/prices/predict/${encodeURIComponent(selectedVegetable)}`);
+                    const data = await response.json();
+                    
+                    if (data.status === 'success' && data.prediction) {
+                        const prediction = data.prediction;
+                        
+                        // 合并历史日期和预测日期
+                        const allDates = [...dates, ...prediction.predicted.dates];
+                        const formattedDates = allDates.map(date => formatDate(date));
+                        
+                        // 历史数据：填充完整长度，预测部分为null
+                        const historicalData = [...avgPrices, ...Array(prediction.predicted.prices.length).fill(null)];
+                        
+                        // 预测数据：历史部分为null，最后一个历史点+预测数据
+                        const predictedData = [
+                            ...Array(avgPrices.length - 1).fill(null),
+                            avgPrices[avgPrices.length - 1],
+                            ...prediction.predicted.prices
+                        ];
+                        
+                        // 更新图表
+                        priceTrendChart.data.labels = formattedDates;
+                        priceTrendChart.data.datasets = [
+                            {
+                                label: '历史价格 (元/公斤)',
+                                data: historicalData,
+                                borderColor: '#3498db',
+                                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                                tension: 0.4,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                pointBackgroundColor: '#3498db',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2,
+                                fill: true,
+                                borderWidth: 3
+                            },
+                            {
+                                label: 'AI预测价格 (元/公斤)',
+                                data: predictedData,
+                                borderColor: '#ff6b6b',
+                                backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                                tension: 0.4,
+                                pointRadius: 6,
+                                pointHoverRadius: 8,
+                                pointBackgroundColor: '#ff6b6b',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2,
+                                fill: false,
+                                borderWidth: 3,
+                                borderDash: [10, 5]
+                            }
+                        ];
+                        
+                        // 显示预测摘要
+                        const summaryDiv = document.getElementById('predictionSummary');
+                        const changeIcon = prediction.predicted_change > 0 ? '📈' : '📉';
+                        const changeClass = prediction.predicted_change > 0 ? 'up' : 'down';
+                        const changeText = prediction.predicted_change > 0 ? '上涨' : '下降';
+                        
+                        summaryDiv.innerHTML = `
+                            <h4>🔮 AI价格预测摘要 - ${prediction.item}</h4>
+                            <div class="summary-item">
+                                <strong>当前价格：</strong>¥${prediction.last_price.toFixed(2)}/kg
+                            </div>
+                            <div class="summary-item">
+                                <strong>预测7天后：</strong>¥${prediction.predicted.prices[prediction.predicted.prices.length - 1].toFixed(2)}/kg
+                            </div>
+                            <div class="summary-item ${changeClass}">
+                                ${changeIcon} <strong>预计变化：</strong>${changeText} ${Math.abs(prediction.predicted_change).toFixed(2)}%
+                            </div>
+                            <div class="summary-item">
+                                <strong>采购建议：</strong>${prediction.predicted_change > 5 ? '价格可能上涨，建议提前采购' : prediction.predicted_change < -5 ? '价格可能下降，可等待更优价格' : '价格相对稳定，可按需采购'}
+                            </div>
+                        `;
+                        summaryDiv.style.display = 'block';
+                    } else {
+                        // 预测失败，只显示历史数据
+                        showHistoricalDataOnly(dates, avgPrices);
+                    }
+                } catch (error) {
+                    console.error('获取预测失败:', error);
+                    showHistoricalDataOnly(dates, avgPrices);
+                }
+            } else {
+                // 不显示预测，只显示历史数据
+                showHistoricalDataOnly(dates, avgPrices);
+            }
+            
+            priceTrendChart.update();
+        }
+        
+        // 只显示历史数据
+        function showHistoricalDataOnly(dates, avgPrices) {
+            priceTrendChart.data.labels = dates.map(date => formatDate(date));
+            priceTrendChart.data.datasets = [{
+                label: '价格 (元/公斤)',
+                data: avgPrices,
+                borderColor: '#3498db',
+                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                tension: 0.4,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: '#3498db',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                fill: true,
+                borderWidth: 3
+            }];
+            document.getElementById('predictionSummary').style.display = 'none';
+        }
+        
+        // 更新分布图表
+        function updateDistributionChart() {
+            // 按蔬菜品种计算平均价格
+            const vegetablePrices = {};
+            allPriceData.forEach(price => {
+                if (!vegetablePrices[price.item]) {
+                    vegetablePrices[price.item] = [];
+                }
+                vegetablePrices[price.item].push(price.price);
+            });
+            
+            const vegetables = Object.keys(vegetablePrices).sort();
+            const avgPrices = vegetables.map(vegetable => {
+                const prices = vegetablePrices[vegetable];
+                return prices.reduce((sum, price) => sum + price, 0) / prices.length;
+            });
+            
+            priceDistributionChart.data.labels = vegetables;
+            priceDistributionChart.data.datasets[0].data = avgPrices;
+            priceDistributionChart.update();
+        }
+        
+        // 更新市场对比图表
+        function updateMarketComparisonChart() {
+            // 按市场计算平均价格
+            const marketPrices = {};
+            allPriceData.forEach(price => {
+                if (!marketPrices[price.market]) {
+                    marketPrices[price.market] = [];
+                }
+                marketPrices[price.market].push(price.price);
+            });
+            
+            const markets = Object.keys(marketPrices).sort();
+            const avgPrices = markets.map(market => {
+                const prices = marketPrices[market];
+                return prices.reduce((sum, price) => sum + price, 0) / prices.length;
+            });
+            
+            marketComparisonChart.data.labels = markets;
+            marketComparisonChart.data.datasets[0].data = avgPrices;
+            marketComparisonChart.update();
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            document.querySelector('.price-visualization').insertBefore(errorDiv, document.querySelector('.stats-cards'));
+        }
+        
+    </script>
+{% endblock %}

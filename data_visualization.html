@@ -1,0 +1,1022 @@
+{% extends "base.html" %}
+
+{% block title %}数据可视化 - 营养推荐系统{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+{% include '_sidebar.html' %}
+
+<div class="content-area">
+    <div class="row">
+        <!-- 子导航标签 -->
+        <div class="col-md-12" style="margin-bottom: 20px;">
+            <div style="background: white; padding: 15px 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="viz-tab active" onclick="switchSection('nutrition', this)">
+                        <i class="bi bi-pie-chart"></i> 营养分析
+                    </button>
+                    <button class="viz-tab" onclick="switchSection('trends', this)">
+                        <i class="bi bi-graph-up"></i> 趋势分析
+                    </button>
+                    <button class="viz-tab" onclick="switchSection('comparison', this)">
+                        <i class="bi bi-bar-chart"></i> 对比分析
+                    </button>
+                    <button class="viz-tab" onclick="switchSection('recommendations', this)">
+                        <i class="bi bi-lightbulb"></i> 智能推荐
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="col-md-12 main-content">
+            <!-- 营养分析 -->
+            <div id="nutritionSection" class="section active">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h4>📊 每日营养成分占比（环形图）</h4>
+                            <p class="chart-desc">显示您每日摄入的五大营养成分比例，包括蛋白质、碳水化合物、脂肪、膳食纤维和其他营养素</p>
+                            <canvas id="nutritionChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h4>🥗 三大宏量营养素分布（饼图）</h4>
+                            <p class="chart-desc">展示蛋白质、碳水化合物、脂肪的占比，帮助您了解饮食结构是否均衡</p>
+                            <canvas id="macroChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="chart-card">
+                            <h4>📈 一周营养摄入趋势图（折线图）</h4>
+                            <p class="chart-desc">追踪您一周内每天的卡路里和蛋白质摄入量变化，红线=卡路里，蓝线=蛋白质(克)</p>
+                            <canvas id="weeklyTrendChart" width="800" height="400"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 趋势分析 -->
+            <div id="trendsSection" class="section">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="chart-card">
+                            <h4>⚖️ 近6个月体重变化曲线（折线图）</h4>
+                            <p class="chart-desc">显示您从1月到6月的体重变化趋势（单位：公斤），曲线下降说明体重在减轻</p>
+                            <canvas id="weightTrendChart" width="800" height="400"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h4>🔥 最近3周卡路里摄入对比（柱状图）</h4>
+                            <p class="chart-desc">对比本周、上周、上上周的平均每日卡路里摄入量，柱子越高摄入越多</p>
+                            <canvas id="calorieTrendChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h4>🏃 最近3周运动时长对比（柱状图）</h4>
+                            <p class="chart-desc">显示每周的平均运动时长（单位：分钟），柱子越高运动量越大</p>
+                            <canvas id="exerciseTrendChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 对比分析 -->
+            <div id="comparisonSection" class="section">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h4>📅 本月vs上月营养摄入对比（分组柱状图）</h4>
+                            <p class="chart-desc">红色=本月，蓝色=上月，对比五种主要营养素的摄入量（克），看哪些营养素摄入增加或减少了</p>
+                            <canvas id="monthlyComparisonChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h4>🎯 健康目标达成情况（环形图）</h4>
+                            <p class="chart-desc">绿色=已达成的目标比例（75%），红色=未达成的目标比例（25%），完成度越高说明越健康</p>
+                            <canvas id="goalAchievementChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 智能推荐 -->
+            <div id="recommendationsSection" class="section">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="recommendation-card">
+                            <h4><i class="bi bi-check-circle text-success"></i> 营养建议</h4>
+                            <div id="nutritionRecommendations">
+                                <div class="recommendation-item">
+                                    <strong>蛋白质摄入不足</strong>
+                                    <p>建议增加瘦肉、鱼类、豆类等优质蛋白来源</p>
+                                </div>
+                                <div class="recommendation-item">
+                                    <strong>维生素C缺乏</strong>
+                                    <p>建议多吃柑橘类水果、绿叶蔬菜</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="recommendation-card">
+                            <h4><i class="bi bi-exclamation-triangle text-warning"></i> 健康提醒</h4>
+                            <div id="healthReminders">
+                                <div class="recommendation-item">
+                                    <strong>钠摄入过高</strong>
+                                    <p>建议减少加工食品，选择新鲜食材</p>
+                                </div>
+                                <div class="recommendation-item">
+                                    <strong>膳食纤维不足</strong>
+                                    <p>建议增加全谷物、蔬菜、水果摄入</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="recommendation-card">
+                            <h4><i class="bi bi-star text-primary"></i> 个性化菜单推荐</h4>
+                            <div id="menuRecommendations">
+                                <div class="menu-suggestion">
+                                    <h5>明日推荐菜单</h5>
+                                    <div class="menu-items">
+                                        <div class="meal-item">
+                                            <strong>早餐:</strong> 燕麦粥配坚果 + 牛奶
+                                        </div>
+                                        <div class="meal-item">
+                                            <strong>午餐:</strong> 清蒸鲈鱼 + 西兰花 + 米饭
+                                        </div>
+                                        <div class="meal-item">
+                                            <strong>晚餐:</strong> 蔬菜汤 + 全麦面包
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.viz-tab {
+    padding: 10px 20px;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+    color: #495057;
+}
+
+.viz-tab:hover {
+    background: #e8eeff;
+    border-color: #667eea;
+    transform: translateY(-2px);
+}
+
+.viz-tab.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.viz-tab i {
+    margin-right: 5px;
+}
+
+.main-content {
+    padding: 0 30px 30px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* 为图表卡片添加延迟动画 */
+.chart-card {
+    animation: slideInUp 0.6s ease-out backwards;
+}
+
+.chart-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.chart-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.chart-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.chart-card:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+/* 推荐项目动画 */
+.recommendation-item {
+    animation: slideInUp 0.5s ease-out backwards;
+}
+
+.recommendation-item:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.recommendation-item:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.recommendation-item:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.recommendation-item:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+/* 按钮点击效果 */
+.viz-tab:active {
+    transform: scale(0.95);
+}
+
+/* Canvas 加载动画 */
+canvas {
+    animation: scaleIn 0.5s ease-out;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.section-header {
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #007bff;
+}
+
+.chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.chart-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    transform: translateY(-2px);
+}
+
+.chart-card h4 {
+    margin-bottom: 10px;
+    color: #333;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chart-desc {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    padding: 8px 12px;
+    background: linear-gradient(135deg, #f8f9ff, #fff);
+    border-left: 3px solid #667eea;
+    border-radius: 4px;
+}
+
+.chart-card h4::before {
+    content: '';
+    width: 4px;
+    height: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 2px;
+}
+
+.recommendation-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.recommendation-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    transform: translateY(-2px);
+}
+
+.recommendation-card h4 {
+    margin-bottom: 15px;
+}
+
+.recommendation-item {
+    margin-bottom: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9ff, #fff);
+    border-radius: 8px;
+    border-left: 3px solid #667eea;
+    transition: all 0.3s;
+}
+
+.recommendation-item:hover {
+    background: linear-gradient(135deg, #e8eeff, #f8f9ff);
+    transform: translateX(5px);
+}
+
+.recommendation-item strong {
+    color: #667eea;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.recommendation-item p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.menu-suggestion {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.menu-items {
+    margin-top: 10px;
+}
+
+.meal-item {
+    margin-bottom: 8px;
+    padding: 5px 0;
+}
+
+.page-header-banner {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    text-align: center;
+}
+
+.page-header-banner h1 i {
+    margin-right: 10px;
+}
+
+.guide-banner {
+    background: linear-gradient(135deg, #e8eeff, #f8f9ff);
+    border-left: 4px solid #667eea;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.guide-banner h4 {
+    color: #667eea;
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.guide-banner h4 i {
+    margin-right: 8px;
+}
+
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 15px;
+}
+
+.guide-item {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.guide-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.2);
+}
+
+.guide-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.guide-item h5 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.guide-item p {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.data-source-note {
+    background: linear-gradient(135deg, #e8f4f8, #f0f8ff);
+    border-left: 3px solid #3498db;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.data-source-note i {
+    color: #3498db;
+    font-size: 18px;
+}
+
+.data-source-note span {
+    color: #2c3e50;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.data-source-note strong {
+    color: #3498db;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 数据可视化功能
+    document.addEventListener('DOMContentLoaded', function() {
+        loadNutritionData();
+        loadTrendData();
+        loadComparisonData();
+        loadRecommendations();
+    });
+
+    function switchSection(sectionName, element) {
+        // 切换内容区域
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(section => section.classList.remove('active'));
+        
+        const targetSection = document.getElementById(sectionName + 'Section');
+        if (targetSection) {
+            targetSection.classList.add('active');
+            // 添加淡入效果
+            targetSection.style.animation = 'fadeIn 0.3s ease-in-out';
+        }
+        
+        // 切换标签状态
+        const tabs = document.querySelectorAll('.viz-tab');
+        tabs.forEach(tab => tab.classList.remove('active'));
+        if (element) {
+            element.classList.add('active');
+        }
+    }
+
+    function loadNutritionData() {
+        // 从API获取真实营养数据
+        fetch('/api/v1/recipes/all')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success' && data.recipes.length > 0) {
+                    // 使用真实数据计算营养分布
+                    const recipes = data.recipes;
+                    const totalCalories = recipes.reduce((sum, r) => sum + (r.nutrition.calories || 0), 0);
+                    const totalProtein = recipes.reduce((sum, r) => sum + (r.nutrition.protein || 0), 0);
+                    const totalFat = recipes.reduce((sum, r) => sum + (r.nutrition.fat || 0), 0);
+                    const totalCarbs = recipes.reduce((sum, r) => sum + (r.nutrition.carbs || 0), 0);
+                    const totalFiber = recipes.reduce((sum, r) => sum + (r.nutrition.fiber || 0), 0);
+                    
+                    // 营养摄入饼图
+                    const nutritionCtx = document.getElementById('nutritionChart').getContext('2d');
+                    new Chart(nutritionCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['蛋白质', '碳水化合物', '脂肪', '膳食纤维', '其他'],
+                            datasets: [{
+                                data: [totalProtein, totalCarbs, totalFat, totalFiber, totalCalories - totalProtein - totalCarbs - totalFat - totalFiber],
+                                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'],
+                                borderWidth: 2,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: {
+                                        font: {
+                                            size: 14,
+                                            weight: 'bold'
+                                        },
+                                        padding: 15,
+                                        generateLabels: function(chart) {
+                                            const data = chart.data;
+                                            if (data.labels.length && data.datasets.length) {
+                                                const dataset = data.datasets[0];
+                                                const total = dataset.data.reduce((a, b) => a + b, 0);
+                                                return data.labels.map((label, i) => {
+                                                    const value = dataset.data[i];
+                                                    const percentage = ((value / total) * 100).toFixed(1);
+                                                    return {
+                                                        text: `${label}: ${value.toFixed(1)}g (${percentage}%)`,
+                                                        fillStyle: dataset.backgroundColor[i],
+                                                        hidden: false,
+                                                        index: i
+                                                    };
+                                                });
+                                            }
+                                            return [];
+                                        }
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const label = context.label || '';
+                                            const value = context.parsed;
+                                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                            const percentage = ((value / total) * 100).toFixed(1);
+                                            return `${label}: ${value.toFixed(1)}g (${percentage}%)`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // 宏量营养素分布
+                    const macroCtx = document.getElementById('macroChart').getContext('2d');
+                    new Chart(macroCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['蛋白质', '碳水化合物', '脂肪'],
+                            datasets: [{
+                                data: [totalProtein, totalCarbs, totalFat],
+                                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
+                                borderWidth: 2,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: {
+                                        font: {
+                                            size: 14,
+                                            weight: 'bold'
+                                        },
+                                        padding: 15,
+                                        generateLabels: function(chart) {
+                                            const data = chart.data;
+                                            if (data.labels.length && data.datasets.length) {
+                                                const dataset = data.datasets[0];
+                                                const total = dataset.data.reduce((a, b) => a + b, 0);
+                                                return data.labels.map((label, i) => {
+                                                    const value = dataset.data[i];
+                                                    const percentage = ((value / total) * 100).toFixed(1);
+                                                    return {
+                                                        text: `${label}: ${value.toFixed(1)}g (${percentage}%)`,
+                                                        fillStyle: dataset.backgroundColor[i],
+                                                        hidden: false,
+                                                        index: i
+                                                    };
+                                                });
+                                            }
+                                            return [];
+                                        }
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const label = context.label || '';
+                                            const value = context.parsed;
+                                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                            const percentage = ((value / total) * 100).toFixed(1);
+                                            return `${label}: ${value.toFixed(1)}g (${percentage}%)`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    
+                    // 一周营养趋势（使用真实数据生成模拟趋势）
+                    const weeklyCtx = document.getElementById('weeklyTrendChart').getContext('2d');
+                    const baseCalories = totalCalories / recipes.length;
+                    const baseProtein = totalProtein / recipes.length;
+                    
+                    new Chart(weeklyCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                            datasets: [{
+                                label: '卡路里',
+                                data: [
+                                    baseCalories * 0.9, baseCalories * 1.1, baseCalories * 1.05, 
+                                    baseCalories * 0.95, baseCalories * 1.0, baseCalories * 1.15, baseCalories * 0.85
+                                ],
+                                borderColor: '#FF6384',
+                                tension: 0.1
+                            }, {
+                                label: '蛋白质(g)',
+                                data: [
+                                    baseProtein * 0.9, baseProtein * 1.1, baseProtein * 1.05, 
+                                    baseProtein * 0.95, baseProtein * 1.0, baseProtein * 1.15, baseProtein * 0.85
+                                ],
+                                borderColor: '#36A2EB',
+                                tension: 0.1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    // 如果API失败，使用默认数据
+                    loadDefaultNutritionData();
+                }
+            })
+            .catch(error => {
+                console.error('加载营养数据失败:', error);
+                loadDefaultNutritionData();
+            });
+    }
+    
+    function loadDefaultNutritionData() {
+        // 营养摄入饼图
+        const nutritionCtx = document.getElementById('nutritionChart').getContext('2d');
+        new Chart(nutritionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['蛋白质', '碳水化合物', '脂肪', '维生素', '矿物质'],
+                datasets: [{
+                    data: [25, 45, 20, 5, 5],
+                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            padding: 15,
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    const dataset = data.datasets[0];
+                                    const total = dataset.data.reduce((a, b) => a + b, 0);
+                                    return data.labels.map((label, i) => {
+                                        const value = dataset.data[i];
+                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        return {
+                                            text: `${label}: ${value}g (${percentage}%)`,
+                                            fillStyle: dataset.backgroundColor[i],
+                                            hidden: false,
+                                            index: i
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 宏量营养素分布
+        const macroCtx = document.getElementById('macroChart').getContext('2d');
+        new Chart(macroCtx, {
+            type: 'pie',
+            data: {
+                labels: ['蛋白质', '碳水化合物', '脂肪'],
+                datasets: [{
+                    data: [25, 50, 25],
+                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            padding: 15,
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    const dataset = data.datasets[0];
+                                    const total = dataset.data.reduce((a, b) => a + b, 0);
+                                    return data.labels.map((label, i) => {
+                                        const value = dataset.data[i];
+                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        return {
+                                            text: `${label}: ${value}g (${percentage}%)`,
+                                            fillStyle: dataset.backgroundColor[i],
+                                            hidden: false,
+                                            index: i
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // 一周营养趋势
+        const weeklyCtx = document.getElementById('weeklyTrendChart').getContext('2d');
+        new Chart(weeklyCtx, {
+            type: 'line',
+            data: {
+                labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                datasets: [{
+                    label: '卡路里',
+                    data: [1800, 1950, 2100, 1850, 2000, 2200, 1900],
+                    borderColor: '#FF6384',
+                    tension: 0.1
+                }, {
+                    label: '蛋白质(g)',
+                    data: [80, 85, 90, 82, 88, 95, 85],
+                    borderColor: '#36A2EB',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    function loadTrendData() {
+        // 体重趋势
+        const weightCtx = document.getElementById('weightTrendChart').getContext('2d');
+        new Chart(weightCtx, {
+            type: 'line',
+            data: {
+                labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                datasets: [{
+                    label: '体重(kg)',
+                    data: [65, 64.5, 64, 63.5, 63, 62.5],
+                    borderColor: '#FF6384',
+                    tension: 0.1,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: false
+                    }
+                }
+            }
+        });
+
+        // 卡路里趋势
+        const calorieCtx = document.getElementById('calorieTrendChart').getContext('2d');
+        new Chart(calorieCtx, {
+            type: 'bar',
+            data: {
+                labels: ['本周', '上周', '上上周'],
+                datasets: [{
+                    label: '平均卡路里',
+                    data: [1950, 2100, 1850],
+                    backgroundColor: '#36A2EB'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // 运动量趋势
+        const exerciseCtx = document.getElementById('exerciseTrendChart').getContext('2d');
+        new Chart(exerciseCtx, {
+            type: 'bar',
+            data: {
+                labels: ['本周', '上周', '上上周'],
+                datasets: [{
+                    label: '运动时长(分钟)',
+                    data: [300, 250, 200],
+                    backgroundColor: '#4BC0C0'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    function loadComparisonData() {
+        // 月度对比
+        const monthlyCtx = document.getElementById('monthlyComparisonChart').getContext('2d');
+        new Chart(monthlyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['蛋白质', '碳水化合物', '脂肪', '纤维', '维生素C'],
+                datasets: [{
+                    label: '本月',
+                    data: [85, 250, 65, 25, 80],
+                    backgroundColor: '#FF6384'
+                }, {
+                    label: '上月',
+                    data: [80, 280, 70, 20, 75],
+                    backgroundColor: '#36A2EB'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // 目标达成率
+        const goalCtx = document.getElementById('goalAchievementChart').getContext('2d');
+        new Chart(goalCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['已达成', '未达成'],
+                datasets: [{
+                    data: [75, 25],
+                    backgroundColor: ['#4BC0C0', '#FF6384'],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            },
+                            padding: 20,
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    const dataset = data.datasets[0];
+                                    return data.labels.map((label, i) => {
+                                        const value = dataset.data[i];
+                                        return {
+                                            text: `${label}: ${value}%`,
+                                            fillStyle: dataset.backgroundColor[i],
+                                            hidden: false,
+                                            index: i
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                return `${label}: ${value}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function loadRecommendations() {
+        // 这里可以加载真实的推荐数据
+        console.log('加载智能推荐数据...');
+    }
+</script>
+{% endblock %}

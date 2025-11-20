@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}饮食偏好 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+{% include '_sidebar.html' %}
+
+<div class="content-area">
+    <div class="page-header">
+        <h2><i class="bi bi-heart-fill"></i> 饮食偏好</h2>
+        <p>设置您的口味偏好与饮食限制</p>
+    </div>
+
+    <div class="form-card">
+        <h3><i class="bi bi-emoji-smile"></i> 口味偏好</h3>
+        <form id="preferencesForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tastePreference"><i class="bi bi-palette"></i> 口味类型</label>
+                    <select id="tastePreference" name="taste_preference">
+                        <option value="">不设置</option>
+                        <option value="清淡">清淡</option>
+                        <option value="适中">适中</option>
+                        <option value="偏咸">偏咸</option>
+                        <option value="辛辣">辛辣</option>
+                        <option value="甜">甜</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="preferredCuisine"><i class="bi bi-globe"></i> 喜好菜系</label>
+                    <input type="text" id="preferredCuisine" name="preferred_cuisine" placeholder="如：川菜;粤菜;西餐">
+                    <div class="help-text">用分号分隔</div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="forbiddenFoods"><i class="bi bi-x-octagon"></i> 禁忌食物</label>
+                    <input type="text" id="forbiddenFoods" name="forbidden_foods" placeholder="如：花生;海鲜;高糖">
+                    <div class="help-text">用分号分隔</div>
+                </div>
+                <div class="form-group">
+                    <label for="cookingSkill"><i class="bi bi-tools"></i> 烹饪技能</label>
+                    <select id="cookingSkill" name="cooking_skill">
+                        <option value="">不设置</option>
+                        <option value="beginner">新手</option>
+                        <option value="intermediate">中级</option>
+                        <option value="advanced">高级</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dailyTime"><i class="bi bi-clock"></i> 每日可用时间（分钟）</label>
+                    <input type="number" id="dailyTime" name="daily_available_time" placeholder="如：60">
+                </div>
+                <div class="form-group">
+                    <label for="weeklyBudget"><i class="bi bi-wallet2"></i> 每周预算（元）</label>
+                    <input type="number" id="weeklyBudget" name="weekly_budget" placeholder="如：500">
+                </div>
+            </div>
+
+            <div style="margin-top:20px;">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> 保存偏好</button>
+            </div>
+        </form>
+        <div id="prefMsg" style="margin-top:12px;color:#666;"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 载入偏好
+    fetch('/api/profile').then(r=>r.json()).then(p=>{
+        if (p) {
+            document.getElementById('tastePreference').value = p.taste_preference || '';
+            document.getElementById('preferredCuisine').value = p.preferred_cuisine || '';
+            document.getElementById('forbiddenFoods').value = p.forbidden_foods || '';
+            document.getElementById('cookingSkill').value = p.cooking_skill || '';
+            document.getElementById('dailyTime').value = p.daily_available_time || '';
+            document.getElementById('weeklyBudget').value = p.weekly_budget || '';
+        }
+    }).catch(()=>{});
+});
+
+document.getElementById('preferencesForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = new FormData(e.target);
+    const data = Object.fromEntries(form);
+
+    const res = await fetch('/api/profile', { 
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' }, 
+        body: JSON.stringify(data) 
+    });
+    const json = await res.json();
+    if (json.status === 'success') {
+        showPrefMsg('饮食偏好已保存', false);
+    } else {
+        showPrefMsg('保存失败: ' + (json.message || '未知错误'), true);
+    }
+});
+
+function showPrefMsg(msg, isError){
+    const el = document.getElementById('prefMsg');
+    if (!el) return alert(msg);
+    el.style.color = isError ? '#e53935' : '#2e7d32';
+    el.innerHTML = (isError ? '<i class="bi bi-exclamation-triangle"></i> ' : '<i class="bi bi-check-circle"></i> ') + msg;
+}
+</script>
+
+{% endblock %}
+

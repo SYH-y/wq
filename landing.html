@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}智能饮食助手 - 您的私人营养师{% endblock %}
+
+{% block content %}
+<!-- 显示闪现消息 -->
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<style>
+    @keyframes gradientBG {
+        0% {
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    @keyframes float {
+        0% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-20px);
+        }
+        100% {
+            transform: translateY(0px);
+        }
+    }
+
+    .landing-hero {
+        min-height: 100vh;
+        background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        padding: 100px 1rem 0;
+        position: relative;
+        overflow: hidden;
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+    }
+
+    .landing-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: none;
+        pointer-events: none;
+    }
+
+    .landing-hero::after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: none;
+        pointer-events: none;
+    }
+
+    .floating-shapes {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .shape {
+        position: absolute;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .shape:nth-child(1) {
+        width: 100px;
+        height: 100px;
+        left: 10%;
+        top: 20%;
+        animation-delay: 0s;
+    }
+
+    .shape:nth-child(2) {
+        width: 150px;
+        height: 150px;
+        right: 15%;
+        top: 30%;
+        animation-delay: -2s;
+    }
+
+    .shape:nth-child(3) {
+        width: 80px;
+        height: 80px;
+        left: 20%;
+        bottom: 20%;
+        animation-delay: -4s;
+    }
+
+    .landing-hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        max-width: 800px;
+    }
+
+    .landing-hero h1 {
+        font-size: 4rem;
+        letter-spacing: -1px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        animation: float 6s ease-in-out infinite;
+        margin-bottom: 2rem;
+        font-weight: 700;
+    }
+
+    .landing-hero p {
+        font-size: 1.25rem;
+        opacity: 0.9;
+        margin-bottom: 3rem;
+    }
+
+    .btn-start {
+        padding: 1rem 3rem;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+        display: inline-block;
+        background: white;
+        color: #764ba2;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-start:hover {
+        background: rgba(255, 255, 255, 0.9);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        color: #764ba2;
+    }
+
+    .features-section {
+        padding: 6rem 0;
+        background: white;
+    }
+
+    .feature-card {
+        text-align: center;
+        padding: 2rem;
+        border-radius: 1rem;
+        transition: all 0.3s;
+        height: 100%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2.5rem;
+    }
+
+    .feature-title {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .feature-description {
+        color: #666;
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .landing-hero {
+            padding: 80px 1rem 0;
+        }
+
+        .landing-hero h1 {
+            font-size: 2.5rem;
+        }
+
+        .landing-hero p {
+            font-size: 1.1rem;
+        }
+
+        .features-section {
+            padding: 4rem 0;
+        }
+    }
+</style>
+
+<div class="landing-hero">
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+    <div class="landing-hero-content">
+        <h1>智慧饮食，健康生活</h1>
+        <p>基于 AI 的个性化营养方案，为您定制专属健康饮食计划</p>
+        <a href="{{ url_for('login') }}" class="btn-start">立即开始</a>
+    </div>
+</div>
+
+<section class="features-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-lightning-charge"></i>
+                    </div>
+                    <h3 class="feature-title">智能推荐</h3>
+                    <p class="feature-description">基于 AI 的个性化菜单推荐，满足您的营养需求</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-heart-pulse"></i>
+                    </div>
+                    <h3 class="feature-title">健康分析</h3>
+                    <p class="feature-description">全面的营养健康评估，科学合理的膳食建议</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h3 class="feature-title">菜单规划</h3>
+                    <p class="feature-description">合理规划每周菜单，让健康饮食变得简单</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

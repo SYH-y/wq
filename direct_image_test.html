@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>直接图片测试</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .test { background: white; padding: 20px; margin: 20px 0; border: 2px solid #ddd; }
+        img { max-width: 400px; border: 3px solid #333; }
+        .error { color: red; font-weight: bold; }
+        .success { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>直接图片测试（无缓存）</h1>
+    <p>当前时间：<script>document.write(new Date().toLocaleString())</script></p>
+    
+    <div class="test">
+        <h3>测试1：recipe_1.jpg（番茄炒蛋）</h3>
+        <p>URL: <code id="url1"></code></p>
+        <img id="img1" alt="Loading..." style="border-color: orange;">
+        <p id="status1">加载中...</p>
+        <script>
+            const ts = Date.now();
+            const url1 = '/static/images/recipes/recipe_1.jpg?ts=' + ts;
+            document.getElementById('url1').textContent = url1;
+            const img1 = document.getElementById('img1');
+            img1.onload = function() {
+                document.getElementById('status1').innerHTML = '<span class="success">✓ 加载成功！</span>';
+                img1.style.borderColor = 'green';
+                console.log('✓ recipe_1.jpg loaded successfully');
+            };
+            img1.onerror = function() {
+                document.getElementById('status1').innerHTML = '<span class="error">✗ 加载失败！图片不存在或无法访问</span>';
+                img1.style.borderColor = 'red';
+                console.error('✗ recipe_1.jpg failed to load');
+            };
+            img1.src = url1;
+        </script>
+    </div>
+    
+    <div class="test">
+        <h3>测试2：recipe_2.jpg（鱼香肉丝）</h3>
+        <p>URL: <code id="url2"></code></p>
+        <img id="img2" alt="Loading..." style="border-color: orange;">
+        <p id="status2">加载中...</p>
+        <script>
+            const url2 = '/static/images/recipes/recipe_2.jpg?ts=' + ts;
+            document.getElementById('url2').textContent = url2;
+            const img2 = document.getElementById('img2');
+            img2.onload = function() {
+                document.getElementById('status2').innerHTML = '<span class="success">✓ 加载成功！</span>';
+                img2.style.borderColor = 'green';
+                console.log('✓ recipe_2.jpg loaded successfully');
+            };
+            img2.onerror = function() {
+                document.getElementById('status2').innerHTML = '<span class="error">✗ 加载失败！图片不存在或无法访问</span>';
+                img2.style.borderColor = 'red';
+                console.error('✗ recipe_2.jpg failed to load');
+            };
+            img2.src = url2;
+        </script>
+    </div>
+
+    <div class="test">
+        <h3>测试3：recipe_5.jpg（宫保鸡丁）</h3>
+        <p>URL: <code id="url5"></code></p>
+        <img id="img5" alt="Loading..." style="border-color: orange;">
+        <p id="status5">加载中...</p>
+        <script>
+            const url5 = '/static/images/recipes/recipe_5.jpg?ts=' + ts;
+            document.getElementById('url5').textContent = url5;
+            const img5 = document.getElementById('img5');
+            img5.onload = function() {
+                document.getElementById('status5').innerHTML = '<span class="success">✓ 加载成功！</span>';
+                img5.style.borderColor = 'green';
+                console.log('✓ recipe_5.jpg loaded successfully');
+            };
+            img5.onerror = function() {
+                document.getElementById('status5').innerHTML = '<span class="error">✗ 加载失败！图片不存在或无法访问</span>';
+                img5.style.borderColor = 'red';
+                console.error('✗ recipe_5.jpg failed to load');
+            };
+            img5.src = url5;
+        </script>
+    </div>
+
+    <hr>
+    <h3>说明：</h3>
+    <ul>
+        <li>如果图片显示<span class="success">绿色边框</span>，说明图片加载成功</li>
+        <li>如果图片显示<span class="error">红色边框</span>，说明图片加载失败</li>
+        <li>这个页面直接访问图片文件，不通过API</li>
+        <li>每次加载都使用新的时间戳，绕过缓存</li>
+    </ul>
+    
+    <p><strong>如果图片都是绿色边框但还是显示风景图，请立即清除浏览器缓存：</strong></p>
+    <ol>
+        <li>按 Ctrl+Shift+Delete</li>
+        <li>选择"全部时间"</li>
+        <li>勾选"缓存的图片和文件"</li>
+        <li>点击"清除数据"</li>
+        <li>关闭浏览器重新打开</li>
+    </ol>
+</body>
+</html>
+
+
+
+
+
+

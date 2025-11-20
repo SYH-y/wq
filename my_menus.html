@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}我的菜单 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+{% include '_sidebar.html' %}
+
+<div class="content-area">
+    <style>
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        .menu-card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            margin-bottom: 20px; 
+            animation: slideInLeft 0.5s ease-out backwards;
+            transition: all 0.3s;
+        }
+        .menu-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .menu-card:nth-child(1) { animation-delay: 0.1s; }
+        .menu-card:nth-child(2) { animation-delay: 0.2s; }
+        .menu-card:nth-child(3) { animation-delay: 0.3s; }
+        .menu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #f0f0f0; }
+        .menu-title { font-size: 20px; font-weight: 600; color: #333; }
+        .menu-date { color: #999; font-size: 14px; }
+        .menu-actions { display: flex; gap: 10px; }
+        .menu-btn { padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; transition: all 0.3s; }
+        .btn-view { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .btn-view:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+        .btn-delete { background: #f0f0f0; color: #666; }
+        .btn-delete:hover { background: #e74c3c; color: white; transform: scale(1.05); }
+        .empty-state { text-align: center; padding: 60px 20px; color: #999; }
+        .empty-icon { font-size: 64px; margin-bottom: 20px; opacity: 0.3; }
+        .days-summary { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+        .day-badge { padding: 8px 15px; background: #f8f9ff; border-radius: 8px; font-size: 14px; color: #667eea; font-weight: 500; }
+        .cost-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+    </style>
+
+    <div class="page-header">
+        <h2><i class="bi bi-file-text"></i> 我的菜单</h2>
+        <p>查看和管理您保存的个性化菜单</p>
+    </div>
+
+    <div id="menusContainer">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+            <h3>暂无保存的菜单</h3>
+            <p>生成一份新菜单并保存吧！</p>
+            <button class="btn-primary" onclick="location.href='/dashboard'" style="margin-top: 20px;">
+                <i class="bi bi-lightning"></i> 去生成菜单
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        loadMyMenus();
+    });
+
+    function loadMyMenus() {
+        const cu = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        const username = cu.username || '{{ current_user.username }}' || 'local';
+        const key = 'myMenus_' + username;
+        const myMenus = JSON.parse(localStorage.getItem(key) || '[]');
+        
+        const container = document.getElementById('menusContainer');
+        
+        if (myMenus.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                    <h3>暂无保存的菜单</h3>
+                    <p>生成一份新菜单并保存吧！</p>
+                    <button class="btn-primary" onclick="location.href='/dashboard'" style="margin-top: 20px;">
+                        <i class="bi bi-lightning"></i> 去生成菜单
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = '';
+        myMenus.reverse().forEach((menu, index) => {
+            const menuCard = createMenuCard(menu, myMenus.length - index - 1);
+            container.appendChild(menuCard);
+        });
+    }
+
+    function createMenuCard(menu, realIndex) {
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        
+        const weeklyMenu = menu.weeklyMenu || [];
+        const totalDays = weeklyMenu.length;
+        const totalCalories = weeklyMenu.reduce((sum, day) => sum + (day.total_calories || 0), 0);
+        const avgCalories = totalDays > 0 ? Math.round(totalCalories / totalDays) : 0;
+        const totalCost = weeklyMenu.reduce((sum, day) => sum + (day.total_cost || 0), 0);
+        const avgCost = totalDays > 0 ? (totalCost / totalDays).toFixed(1) : 0;
+        
+        card.innerHTML = `
+            <div class="menu-header">
+                <div>
+                    <div class="menu-title">📋 ${menu.scenario || '个性化'}菜单 (${totalDays}天)</div>
+                    <div class="menu-date">保存于: ${menu.savedDate || '未知时间'}</div>
+                </div>
+                <div class="menu-actions">
+                    <button class="menu-btn btn-view" onclick="viewMenuDetails(${realIndex})">
+                        <i class="bi bi-eye"></i> 查看详情
+                    </button>
+                    <button class="menu-btn btn-delete" onclick="deleteMenu(${realIndex})">
+                        <i class="bi bi-trash"></i> 删除
+                    </button>
+                </div>
+            </div>
+            <div class="days-summary">
+                <div class="day-badge">🍽️ ${totalDays} 天菜单</div>
+                <div class="day-badge">📊 平均 ${avgCalories} 卡/天</div>
+                <div class="cost-badge"><i class="bi bi-cash"></i> 总计 ¥${totalCost.toFixed(1)} (¥${avgCost}/天)</div>
+                <div class="day-badge">💰 预算: ${menu.budget || '适中'}</div>
+                <div class="day-badge">🎯 目标: ${getGoalName(menu.userGoal)}</div>
+            </div>
+        `;
+        
+        return card;
+    }
+
+    function getGoalName(goal) {
+        const goalMap = {
+            'maintain': '维持健康',
+            'lose_weight': '减重减脂',
+            'gain_weight': '增重增肌',
+            'muscle_building': '肌肉塑形',
+            'energy': '提升精力',
+            'immune': '增强免疫',
+            'brain': '健脑益智',
+            'heart': '心血管健康'
+        };
+        return goalMap[goal] || goal;
+    }
+
+    function viewMenuDetails(index) {
+        const cu = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        const username = cu.username || '{{ current_user.username }}' || 'local';
+        const key = 'myMenus_' + username;
+        const myMenus = JSON.parse(localStorage.getItem(key) || '[]');
+        const menu = myMenus[index];
+        
+        if (!menu) return;
+        
+        // 显示菜单详情
+        let detailsHtml = `
+            <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;" onclick="this.remove()">
+                <div style="background: white; border-radius: 15px; padding: 30px; max-width: 900px; max-height: 80vh; overflow-y: auto; position: relative;" onclick="event.stopPropagation()">
+                    <button onclick="this.closest('div[style*=fixed]').remove()" style="position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">×</button>
+                    <h2 style="margin-bottom: 20px; color: #667eea;">📋 ${menu.scenario || '个性化'}菜单详情</h2>
+        `;
+        
+        menu.weeklyMenu.forEach(day => {
+            detailsHtml += `
+                <div style="margin-bottom: 25px; padding: 20px; background: #f8f9ff; border-radius: 10px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">第 ${day.day} 天 (${day.total_calories} 卡路里)</h3>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <strong>🌅 早餐: ${day.breakfast.name}</strong>
+                        <p style="color: #666; font-size: 14px; margin: 5px 0;">热量: ${day.breakfast.calories}卡 | 蛋白质: ${day.breakfast.protein}g | 脂肪: ${day.breakfast.fat}g | 碳水: ${day.breakfast.carbs}g</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <strong>☀️ 午餐: ${day.lunch.name}</strong>
+                        <p style="color: #666; font-size: 14px; margin: 5px 0;">热量: ${day.lunch.calories}卡 | 蛋白质: ${day.lunch.protein}g | 脂肪: ${day.lunch.fat}g | 碳水: ${day.lunch.carbs}g</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <strong>🌙 晚餐: ${day.dinner.name}</strong>
+                        <p style="color: #666; font-size: 14px; margin: 5px 0;">热量: ${day.dinner.calories}卡 | 蛋白质: ${day.dinner.protein}g | 脂肪: ${day.dinner.fat}g | 碳水: ${day.dinner.carbs}g</p>
+                    </div>
+                </div>
+            `;
+        });
+        
+        detailsHtml += `
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', detailsHtml);
+    }
+
+    function deleteMenu(index) {
+        if (!confirm('确定要删除这个菜单吗？')) return;
+        
+        const cu = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        const username = cu.username || '{{ current_user.username }}' || 'local';
+        const key = 'myMenus_' + username;
+        const myMenus = JSON.parse(localStorage.getItem(key) || '[]');
+        
+        myMenus.splice(index, 1);
+        localStorage.setItem(key, JSON.stringify(myMenus));
+        
+        loadMyMenus();
+    }
+</script>
+{% endblock %}

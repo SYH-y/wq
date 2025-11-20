@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}我的收藏 - 智能饮食推荐系统{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="d-flex">{% include '_sidebar.html' %}<div style="margin-left: 300px; padding: 40px; width: 100%;"><h1>❤️ 我的收藏</h1><p style="color: #718096; margin-top: 10px;">您收藏的菜谱和美食分享</p><div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px;"><div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300" style="width: 100%; border-radius: 8px;"><h4 style="margin-top: 15px;">番茄炒蛋</h4><p style="color: #718096; font-size: 14px;">简单易做的家常菜</p></div></div></div></div>
+{% endblock %}
+

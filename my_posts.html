@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}我的分享 - 智能饮食推荐系统{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="d-flex">{% include '_sidebar.html' %}<div style="margin-left: 300px; padding: 40px; width: 100%;"><h1>📝 我的分享</h1><p style="color: #718096; margin-top: 10px;">我发布的美食动态</p><div id="myPostsGrid" style="margin-top: 30px;"><div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center;"><i class="bi bi-image" style="font-size: 64px; color: #cbd5e0;"></i><p style="color: #718096; margin-top: 20px;">您还没有发布任何内容</p><a href="/community" style="margin-top: 20px; padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;">前往社区发布动态</a></div></div></div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadMyPosts();
+});
+
+function loadMyPosts() {
+    fetch('/api/v1/community/posts?type=all', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success' && data.posts) {
+            // 只显示当前用户发布的动态
+            const currentUsername = '{{ current_user.username }}';
+            const myPosts = data.posts.filter(post => post.author === currentUsername);
+            
+            if (myPosts.length === 0) {
+                return; // 保持空状态显示
+            }
+            
+            // 渲染我的动态
+            const grid = document.getElementById('myPostsGrid');
+            grid.innerHTML = myPosts.map(post => `
+                <div style="background: white; padding: 25px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; margin-right: 12px;">${post.author.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <div style="font-weight: 600; color: #333;">${post.author}</div>
+                            <div style="font-size: 12px; color: #999;">${formatTimeAgo(post.created_at)}</div>
+                        </div>
+                    </div>
+                    <h3 style="margin-bottom: 10px; color: #333;">${escapeHtml(post.title)}</h3>
+                    <p style="color: #555; line-height: 1.6; margin-bottom: 15px;">${escapeHtml(post.content)}</p>
+                    <div style="display: flex; gap: 20px; padding-top: 15px; border-top: 1px solid #f0f0f0; color: #666; font-size: 14px;">
+                        <span><i class="bi bi-heart"></i> ${post.likes || 0}</span>
+                        <span><i class="bi bi-chat"></i> ${post.comments_count || 0}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+    })
+    .catch(error => {
+        console.error('加载我的动态失败:', error);
+    });
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function formatTimeAgo(dateStr) {
+    if (!dateStr) return '未知时间';
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diff = Math.floor((now - date) / 1000);
+    if (diff < 60) return '刚刚';
+    if (diff < 3600) return `${Math.floor(diff / 60)}分钟前`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}小时前`;
+    if (diff < 604800) return `${Math.floor(diff / 86400)}天前`;
+    return date.toLocaleDateString('zh-CN');
+}
+</script>
+{% endblock %}
+

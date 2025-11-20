@@ -1,0 +1,94 @@
+<div class="sidebar">
+    <!-- 用户信息卡片 -->
+    <div class="user-profile-card" onclick="location.href='/user-profile'">
+        {% if current_user.avatar_url %}
+        <img id="sidebarAvatar" src="{{ current_user.avatar_url }}" alt="用户头像" class="user-avatar" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        {% else %}
+        <div id="sidebarAvatar" class="user-avatar">U</div>
+        {% endif %}
+        <div class="user-info">
+            <div class="user-name"><span id="sidebarUser">{{ current_user.username }}</span></div>
+        </div>
+    </div>
+    <!-- 核心导航 -->
+    <div class="sidebar-item" data-path="/dashboard" onclick="location.href='/dashboard'">
+        <i class="bi bi-magic"></i> <span>智能推荐</span>
+    </div>
+    <div class="sidebar-item" data-path="/my-menus" onclick="location.href='/my-menus'">
+        <i class="bi bi-journal-bookmark"></i> <span>我的菜单</span>
+    </div>
+    <div class="sidebar-item" data-path="/recipe-browse" onclick="location.href='/recipe-browse'">
+        <i class="bi bi-book-half"></i> <span>菜谱浏览</span>
+    </div>
+    <div class="sidebar-item" data-path="/recipe-rank" onclick="location.href='/recipe-rank'">
+        <i class="bi bi-trophy"></i> <span>菜谱排行</span>
+    </div>
+    <div class="sidebar-item" data-path="/price-visualization" onclick="location.href='/price-visualization'">
+        <i class="bi bi-cash-stack"></i> <span>价格可视化</span>
+    </div>
+    <div class="sidebar-item" data-path="/data-visualization" onclick="location.href='/data-visualization'">
+        <i class="bi bi-heart-pulse"></i> <span>营养分析</span>
+    </div>
+    <div class="sidebar-item" data-path="/habit-checkin" onclick="location.href='/habit-checkin'">
+        <i class="bi bi-calendar-check"></i> <span>健康打卡</span>
+    </div>
+    <div class="sidebar-item" data-path="/community" onclick="location.href='/community'">
+        <i class="bi bi-chat-dots"></i> <span>社区互动</span>
+    </div>
+    <div class="sidebar-item" data-path="/account-settings" onclick="location.href='/account-settings'">
+        <i class="bi bi-gear"></i> <span>账号管理</span>
+    </div>
+</div>
+<script>
+// 侧边栏高亮&用户信息初始化
+
+document.addEventListener('DOMContentLoaded', function() {
+    const name = '{{ current_user.username }}';
+    const avatarUrl = '{{ current_user.avatar_url if current_user.avatar_url else "" }}';
+    
+    if (name) {
+        const el = document.getElementById('sidebarUser');
+        if (el) el.textContent = name;
+        
+        const av = document.getElementById('sidebarAvatar');
+        if (av) {
+            if (avatarUrl) {
+                // 如果有头像URL，更新图片
+                if (av.tagName === 'IMG') {
+                    av.src = avatarUrl;
+                } else {
+                    // 如果当前是div，替换为img
+                    const img = document.createElement('img');
+                    img.id = 'sidebarAvatar';
+                    img.src = avatarUrl;
+                    img.alt = '用户头像';
+                    img.className = 'user-avatar';
+                    img.style.cssText = 'width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);';
+                    av.parentNode.replaceChild(img, av);
+                }
+            } else {
+                // 如果没有头像，显示首字母
+                if (av.tagName === 'IMG') {
+                    const div = document.createElement('div');
+                    div.id = 'sidebarAvatar';
+                    div.className = 'user-avatar';
+                    div.textContent = name.charAt(0).toUpperCase();
+                    av.parentNode.replaceChild(div, av);
+                } else {
+                    av.textContent = name.charAt(0).toUpperCase();
+                }
+            }
+        }
+    }
+    
+    const currentPath = window.location.pathname;
+    const items = document.querySelectorAll('.sidebar-item');
+    items.forEach(item => {
+        const itemPath = item.getAttribute('data-path');
+        if (currentPath === itemPath || (itemPath === '/dashboard' && (currentPath === '/dashboard' || currentPath === '/'))) {
+            item.classList.add('active');
+        }
+    });
+});
+</script>
+

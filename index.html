@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="hero-content container">
+        <h1 class="hero-title">智能饮食助手</h1>
+        <p class="hero-subtitle">您的私人健康饮食规划师，用科技重新定义健康生活</p>
+        <a class="btn btn-light btn-lg" href="/register" role="button">立即开始</a>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">个性化推荐</h5>
+                <p class="card-text">根据您的身体数据和饮食偏好，每日为您推荐最合适的三餐。</p>
+                <a href="/recommendations" class="btn btn-outline-primary">查看推荐</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">周度菜单规划</h5>
+                <p class="card-text">为您生成一周的健康菜单，让您吃得健康、吃得方便。</p>
+                <a href="/menu" class="btn btn-outline-primary">规划菜单</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="card-body text-center">
+                <div class="feature-icon-bg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#0d6efd" class="bi bi-heart-pulse-fill" viewBox="0 0 16 16">
+                        <path d="M1.475 9c5.64 4.47-6.067 4.47-.427 0 .5.5 0 1.33 0 2l.652-.652a3.3 3.3 0 0 1 4.694 0l.652.652a1.33 1.33 0 0 1 0-2z"/>
+                        <path d="M8 2.25a.75.75 0 0 1 .673.418l1.882 3.815 1.146-2.292a.75.75 0 0 1 1.346.67l-2 4a.75.75 0 0 1-1.346 0l-2-4A.75.75 0 0 1 8 2.25z"/>
+                    </svg>
+                </div>
+                <h5 class="feature-title">智能健康分析</h5>
+                <p class="feature-description">基于大数据分析您的饮食习惯，提供专业的健康建议和个性化营养报告</p>
+                <a href="/health" class="btn btn-primary mt-3">开始分析</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="card-body text-center">
+                <div class="feature-icon-bg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#0d6efd" class="bi bi-clipboard2-pulse-fill" viewBox="0 0 16 16">
+                        <path d="M10 .5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5.5.5 0 0 1-.5.5.5.5 0 0 0-.5.5V2a.5.5 0 0 0 .5.5h5A.5.5 0 0 0 11 2v-.5a.5.5 0 0 0-.5-.5.5.5 0 0 1-.5-.5Z"/>
+                        <path d="M4.085 1H3.5A1.5 1.5 0 0 0 2 2.5v12A1.5 1.5 0 0 0 3.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 12.5 1h-.585c.055.156.085.325.085.5V2a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 4 2v-.5c0-.175.03-.344.085-.5ZM8 4.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V9a.5.5 0 0 1-1 0V7.5H6a.5.5 0 0 1 0-1h1.5V5a.5.5 0 0 1 .5-.5Z"/>
+                    </svg>
+                </div>
+                <h5 class="feature-title">个性化饮食推荐</h5>
+                <p class="feature-description">根据您的体质特点、生活习惯和健康目标，为您推荐最适合的饮食方案</p>
+                <a href="/recommendations" class="btn btn-primary mt-3">获取推荐</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="card-body text-center">
+                <div class="feature-icon-bg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#0d6efd" class="bi bi-calendar2-week-fill" viewBox="0 0 16 16">
+                        <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zm9.954 3H2.545c-.3 0-.545.224-.545.5v1c0 .276.244.5.545.5h10.91c.3 0 .545-.224.545-.5v-1c0-.276-.244-.5-.546-.5zM8.5 7a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1z"/>
+                    </svg>
+                </div>
+                <h5 class="feature-title">智能菜单规划</h5>
+                <p class="feature-description">自动生成每周营养均衡的饮食计划，告别选择困难，让健康饮食变得简单</p>
+                <a href="/menu" class="btn btn-primary mt-3">查看菜单</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>测试点击</title>
+    <style>
+        .recipe-card {
+            width: 300px;
+            height: 200px;
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>测试点击功能</h1>
+    <div class="recipe-card" data-recipe-id="1" onclick="console.log('onclick触发:', 1); window.location.href='/recipe/1'; return false;">
+        点击我跳转到 /recipe/1
+    </div>
+    
+    <script>
+        // 测试事件监听器
+        document.addEventListener('click', function(e) {
+            const card = e.target.closest('.recipe-card');
+            if (card) {
+                const recipeId = card.getAttribute('data-recipe-id');
+                console.log('事件监听器捕获:', recipeId);
+                e.stopPropagation();
+                window.location.href = '/recipe/' + recipeId;
+                return false;
+            }
+        }, true);
+    </script>
+</body>
+</html>
+
+
+
+
+
+

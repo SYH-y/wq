@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}美食广场 - 智能饮食推荐系统{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+    .plaza-container { max-width: 1400px; margin: 0 auto; padding: 30px; }
+    .create-post-btn { padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 16px; margin-bottom: 30px; }
+    .posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+    .post-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); transition: all 0.3s; cursor: pointer; }
+    .post-card:hover { transform: translateY(-5px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15); }
+    .post-image { width: 100%; height: 250px; object-fit: cover; }
+    .post-content { padding: 20px; }
+    .post-author { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+    .author-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .author-info { flex: 1; }
+    .author-name { font-weight: 600; color: #2d3748; }
+    .post-time { font-size: 12px; color: #718096; }
+    .post-title { font-size: 18px; font-weight: 700; color: #2d3748; margin-bottom: 10px; }
+    .post-desc { color: #718096; font-size: 14px; margin-bottom: 15px; }
+    .post-actions { display: flex; gap: 20px; padding-top: 15px; border-top: 1px solid #e2e8f0; }
+    .action-btn { flex: 1; text-align: center; color: #718096; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .action-btn:hover { color: #667eea; }
+    .action-btn i { margin-right: 5px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex">
+    {% include '_sidebar.html' %}
+    <div class="plaza-container" style="margin-left: 280px; width: calc(100% - 280px);">
+        <h1 style="margin-bottom: 10px; color: #2d3748;">📷 美食广场</h1>
+        <p style="color: #718096; margin-bottom: 30px;">分享你的美食时刻，发现更多灵感</p>
+        <button class="create-post-btn" onclick="createPost()"><i class="bi bi-plus-circle"></i> 发布我的美食</button>
+        <div class="posts-grid">
+            <div class="post-card">
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" class="post-image" alt="food">
+                <div class="post-content">
+                    <div class="post-author">
+                        <div class="author-avatar">李</div>
+                        <div class="author-info">
+                            <div class="author-name">李小美</div>
+                            <div class="post-time">2小时前</div>
+                        </div>
+                    </div>
+                    <div class="post-title">自制健康沙拉 🥗</div>
+                    <div class="post-desc">今天用牛油果、鸡胸肉和各种蔬菜做了一份超美味的健康沙拉！</div>
+                    <div class="post-actions">
+                        <div class="action-btn"><i class="bi bi-heart"></i> 128</div>
+                        <div class="action-btn"><i class="bi bi-chat"></i> 23</div>
+                        <div class="action-btn"><i class="bi bi-share"></i> 分享</div>
+                    </div>
+                </div>
+            </div>
+            <div class="post-card">
+                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400" class="post-image" alt="food">
+                <div class="post-content">
+                    <div class="post-author">
+                        <div class="author-avatar">王</div>
+                        <div class="author-info">
+                            <div class="author-name">王大厨</div>
+                            <div class="post-time">5小时前</div>
+                        </div>
+                    </div>
+                    <div class="post-title">香喷喷的披萨出炉啦 🍕</div>
+                    <div class="post-desc">周末在家DIY披萨，配料超足，家人都说比外面的好吃！</div>
+                    <div class="post-actions">
+                        <div class="action-btn"><i class="bi bi-heart"></i> 256</div>
+                        <div class="action-btn"><i class="bi bi-chat"></i> 45</div>
+                        <div class="action-btn"><i class="bi bi-share"></i> 分享</div>
+                    </div>
+                </div>
+            </div>
+            <div class="post-card">
+                <img src="https://images.unsplash.com/photo-1562967916-eb82221dfb92?w=400" class="post-image" alt="food">
+                <div class="post-content">
+                    <div class="post-author">
+                        <div class="author-avatar">张</div>
+                        <div class="author-info">
+                            <div class="author-name">张小厨</div>
+                            <div class="post-time">1天前</div>
+                        </div>
+                    </div>
+                    <div class="post-title">传统红烧肉 🍖</div>
+                    <div class="post-desc">按照奶奶的配方做的红烧肉，肥而不腻，入口即化！</div>
+                    <div class="post-actions">
+                        <div class="action-btn"><i class="bi bi-heart"></i> 189</div>
+                        <div class="action-btn"><i class="bi bi-chat"></i> 32</div>
+                        <div class="action-btn"><i class="bi bi-share"></i> 分享</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function createPost() { alert('发布美食（功能开发中）'); }
+</script>
+{% endblock %}
+

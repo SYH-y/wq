@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}菜单规划 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">周度菜单规划</h2>
+<div class="accordion" id="menuAccordion">
+    {% for day in ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] %}
+    <div class="accordion-item">
+        <h2 class="accordion-header" id="heading{{ loop.index }}">
+            <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}">
+                {{ day }}
+            </button>
+        </h2>
+        <div id="collapse{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" data-bs-parent="#menuAccordion">
+            <div class="accordion-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr class="table-light">
+                            <th>餐次</th>
+                            <th>食物</th>
+                            <th>营养备注</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>早餐</td>
+                            <td>牛奶、鸡蛋、全麦面包</td>
+                            <td>优质蛋白、复合碳水</td>
+                        </tr>
+                        <tr>
+                            <td>午餐</td>
+                            <td>米饭、西兰花炒鸡胸肉、番茄汤</td>
+                            <td>均衡营养、补充维生素</td>
+                        </tr>
+                        <tr>
+                            <td>晚餐</td>
+                            <td>紫薯、清蒸鱼、凉拌菠菜</td>
+                            <td>低脂、易消化</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

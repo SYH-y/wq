@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}菜谱排行 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+{% include '_sidebar.html' %}
+
+<div class="content-area">
+    <style>
+        .rank-header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            padding: 40px; 
+            border-radius: 15px; 
+            margin-bottom: 30px; 
+            text-align: center; 
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3); 
+        }
+        .rank-header h1 { 
+            font-size: 36px; 
+            font-weight: 700; 
+            margin-bottom: 10px; 
+        }
+        .rank-header p { 
+            font-size: 16px; 
+            opacity: 0.95; 
+        }
+        .rank-tabs { 
+            display: flex; 
+            gap: 15px; 
+            margin-bottom: 30px; 
+            background: white; 
+            padding: 15px; 
+            border-radius: 12px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+            flex-wrap: wrap;
+        }
+        .rank-tab { 
+            padding: 12px 30px; 
+            background: #f5f5f5; 
+            border: 2px solid #e8e8e8; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            font-size: 15px; 
+            font-weight: 600; 
+            transition: all 0.3s; 
+            color: #555;
+        }
+        .rank-tab:hover { 
+            background: #e8eeff; 
+            border-color: #667eea; 
+            color: #667eea;
+        }
+        .rank-tab.active { 
+            background: linear-gradient(135deg, #667eea, #764ba2); 
+            color: white; 
+            border-color: transparent; 
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .rank-list { 
+            background: white; 
+            border-radius: 15px; 
+            padding: 30px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+        }
+        .rank-item { 
+            display: flex; 
+            align-items: center; 
+            padding: 20px; 
+            border-bottom: 1px solid #f0f0f0; 
+            transition: all 0.3s; 
+            cursor: pointer; 
+        }
+        .rank-item:last-child { 
+            border-bottom: none; 
+        }
+        .rank-item:hover { 
+            background: #f8f9ff; 
+            transform: translateX(5px); 
+        }
+        .rank-number { 
+            width: 50px; 
+            height: 50px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border-radius: 12px; 
+            font-size: 24px; 
+            font-weight: 700; 
+            margin-right: 20px; 
+            flex-shrink: 0;
+        }
+        .rank-number.top1 { 
+            background: linear-gradient(135deg, #ffd700, #ffed4e); 
+            color: #333; 
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4); 
+        }
+        .rank-number.top2 { 
+            background: linear-gradient(135deg, #c0c0c0, #e8e8e8); 
+            color: #333; 
+            box-shadow: 0 4px 12px rgba(192, 192, 192, 0.4); 
+        }
+        .rank-number.top3 { 
+            background: linear-gradient(135deg, #cd7f32, #daa520); 
+            color: white; 
+            box-shadow: 0 4px 12px rgba(205, 127, 50, 0.4); 
+        }
+        .rank-number.other { 
+            background: linear-gradient(135deg, #667eea, #764ba2); 
+            color: white; 
+        }
+        .rank-info { 
+            flex: 1; 
+            min-width: 0;
+        }
+        .rank-title { 
+            font-size: 20px; 
+            font-weight: 600; 
+            color: #333; 
+            margin-bottom: 8px; 
+        }
+        .rank-meta { 
+            display: flex; 
+            gap: 20px; 
+            font-size: 14px; 
+            color: #666; 
+            flex-wrap: wrap;
+        }
+        .rank-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .rank-stats { 
+            display: flex; 
+            gap: 25px; 
+            align-items: center; 
+            flex-wrap: wrap;
+            margin-left: 20px;
+        }
+        .stat-item { 
+            text-align: center; 
+            min-width: 60px;
+        }
+        .stat-value { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: #667eea; 
+        }
+        .stat-label { 
+            font-size: 12px; 
+            color: #999; 
+            margin-top: 5px; 
+        }
+        .heat-badge { 
+            background: linear-gradient(135deg, #ff6b6b, #ff8787); 
+            color: white; 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            font-weight: 600; 
+            font-size: 14px; 
+            white-space: nowrap;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .rank-item { 
+            animation: fadeInUp 0.5s ease-out backwards; 
+        }
+    </style>
+
+    <div class="page-header">
+        <div class="rank-header">
+            <h1>🏆 菜谱排行榜</h1>
+            <p>发现最受欢迎和健康的优质菜谱，基于用户评分、收藏数和营养评分综合排名</p>
+        </div>
+    </div>
+
+    <div class="rank-tabs">
+        <div class="rank-tab active" data-type="popular" onclick="switchRank('popular', this)">🔥 热门排行</div>
+        <div class="rank-tab" data-type="nutrition" onclick="switchRank('nutrition', this)">💚 营养排行</div>
+        <div class="rank-tab" data-type="rating" onclick="switchRank('rating', this)">⭐ 评分排行</div>
+        <div class="rank-tab" data-type="newest" onclick="switchRank('newest', this)">🆕 最新上榜</div>
+    </div>
+
+    <div class="rank-list" id="rankList">
+        <div class="loading">正在加载排行榜数据...</div>
+    </div>
+</div>
+
+<script>
+let currentRankType = 'popular';
+
+function switchRank(type, element) {
+    // 更新标签页状态
+    document.querySelectorAll('.rank-tab').forEach(tab => tab.classList.remove('active'));
+    element.classList.add('active');
+    
+    currentRankType = type;
+    loadRankData(type);
+}
+
+function loadRankData(type) {
+    const rankList = document.getElementById('rankList');
+    rankList.innerHTML = '<div class="loading">正在加载排行榜数据...</div>';
+    
+    fetch(`/api/v1/recipes/rank?type=${type}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP错误! 状态: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('接收到的数据:', data);
+        if (data.status === 'success' && data.recipes) {
+            if (data.recipes.length === 0) {
+                rankList.innerHTML = '<div class="error-message">暂无排行榜数据，请先导入菜谱数据</div>';
+            } else {
+                renderRankList(data.recipes);
+            }
+        } else {
+            rankList.innerHTML = `<div class="error-message">加载失败: ${data.message || '未知错误'}<br><small>请检查数据库连接和菜谱数据</small></div>`;
+        }
+    })
+    .catch(error => {
+        console.error('加载排行榜失败:', error);
+        rankList.innerHTML = `<div class="error-message">加载失败: ${error.message}<br><small>请检查网络连接和服务器状态</small></div>`;
+    });
+}
+
+function renderRankList(recipes) {
+    const rankList = document.getElementById('rankList');
+    
+    if (!recipes || recipes.length === 0) {
+        rankList.innerHTML = '<div class="error-message">暂无排行榜数据</div>';
+        return;
+    }
+    
+    let html = '';
+    recipes.forEach((recipe, index) => {
+        const rankClass = recipe.rank === 1 ? 'top1' : recipe.rank === 2 ? 'top2' : recipe.rank === 3 ? 'top3' : 'other';
+        const delay = index * 0.05;
+        
+        html += `
+            <div class="rank-item" onclick="viewRecipe(${recipe.id})" style="animation-delay: ${delay}s">
+                <div class="rank-number ${rankClass}">${recipe.rank}</div>
+                <div class="rank-info">
+                    <div class="rank-title">${escapeHtml(recipe.name)}</div>
+                    <div class="rank-meta">
+                        <span><i class="bi bi-star-fill text-warning"></i> ${recipe.rating.toFixed(1)}分</span>
+                        <span><i class="bi bi-heart-fill text-danger"></i> ${formatNumber(recipe.collections)}次收藏</span>
+                        <span><i class="bi bi-eye-fill text-primary"></i> ${formatNumber(recipe.views)}次浏览</span>
+                        <span><i class="bi bi-clock-fill text-info"></i> ${recipe.cooking_time}分钟</span>
+                    </div>
+                </div>
+                <div class="rank-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">${Math.round(recipe.calories)}</div>
+                        <div class="stat-label">卡路里</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${recipe.protein.toFixed(1)}g</div>
+                        <div class="stat-label">蛋白质</div>
+                    </div>
+                    <div class="heat-badge">🔥 ${recipe.heat}热度</div>
+                </div>
+            </div>
+        `;
+    });
+    
+    rankList.innerHTML = html;
+}
+
+function viewRecipe(id) {
+    // 尝试多个可能的路由
+    const routes = [`/recipe/${id}`, `/recipe-detail?id=${id}`, `/recipe-detail?rid=${id}`];
+    
+    // 先尝试第一个路由
+    window.location.href = `/recipe/${id}`;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function formatNumber(num) {
+    if (num >= 10000) {
+        return (num / 10000).toFixed(1) + '万';
+    } else if (num >= 1000) {
+        return (num / 1000).toFixed(1) + 'K';
+    }
+    return num.toString();
+}
+
+// 页面加载时自动加载数据
+document.addEventListener('DOMContentLoaded', function() {
+    loadRankData(currentRankType);
+});
+</script>
+{% endblock %}

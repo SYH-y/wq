@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API响应测试</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .response-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .recipe-item {
+            border-bottom: 1px solid #e9ecef;
+            padding: 10px 0;
+        }
+        .recipe-item:last-child {
+            border-bottom: none;
+        }
+        .recipe-img {
+            max-width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>API响应测试 - 实时数据</h1>
+        <p class="text-muted">此页面显示API实时返回的数据（不使用任何缓存）</p>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>API响应 - /api/v1/recipes/all</h5>
+            </div>
+            <div class="card-body">
+                <div id="rawResponse" class="response-box">
+                    <div class="spinner-border spinner-border-sm" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div> 加载中...
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>前10个菜谱的图片测试</h5>
+            </div>
+            <div class="card-body">
+                <div id="recipesList">
+                    <div class="spinner-border spinner-border-sm" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div> 加载中...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('开始测试API...');
+            
+            // 添加时间戳强制绕过缓存
+            const timestamp = new Date().getTime();
+            const apiUrl = `/api/v1/recipes/all?_nocache=${timestamp}`;
+            
+            console.log('请求URL:', apiUrl);
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    cache: 'no-store',  // 禁用缓存
+                    headers: {
+                        'Cache-Control': 'no-cache',
+                        'Pragma': 'no-cache'
+                    }
+                });
+                
+                console.log('响应状态:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('响应数据:', data);
+                
+                // 显示原始响应
+                const rawResponseDiv = document.getElementById('rawResponse');
+                rawResponseDiv.innerHTML = `
+                    <div class="success">✓ API响应成功</div>
+                    <div style="margin-top:10px;">
+                        <strong>状态:</strong> ${data.status}<br>
+                        <strong>菜谱数量:</strong> ${data.recipes ? data.recipes.length : 0}<br>
+                        <strong>时间戳:</strong> ${new Date().toLocaleString()}
+                    </div>
+                `;
+                
+                // 显示前10个菜谱
+                const recipesListDiv = document.getElementById('recipesList');
+                
+                if (!data.recipes || data.recipes.length === 0) {
+                    recipesListDiv.innerHTML = '<div class="error">API返回的菜谱数据为空！</div>';
+                    return;
+                }
+                
+                const first10 = data.recipes.slice(0, 10);
+                let html = '';
+                
+                first10.forEach((recipe, index) => {
+                    const imageUrl = recipe.image_url || recipe.image || '';
+                    const hasImage = imageUrl && imageUrl.trim() !== '';
+                    
+                    html += `
+                        <div class="recipe-item">
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    ${hasImage ? 
+                                        `<img src="${imageUrl}?_nocache=${timestamp}" class="recipe-img" alt="${recipe.name}" 
+                                             onerror="this.style.border='2px solid red'; this.alt='❌ 加载失败'">` : 
+                                        `<div class="error">无图片URL</div>`
+                                    }
+                                </div>
+                                <div class="col-md-9">
+                                    <strong>${recipe.id}. ${recipe.name}</strong><br>
+                                    <small class="text-muted">
+                                        <strong>image_url:</strong> 
+                                        <code style="${hasImage ? 'color:#28a745' : 'color:#dc3545'}">${imageUrl || '(空)'}</code>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    console.log(`菜谱${index + 1}: ${recipe.name} -> ${imageUrl}`);
+                });
+                
+                recipesListDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('API请求失败:', error);
+                
+                document.getElementById('rawResponse').innerHTML = `
+                    <div class="error">❌ API请求失败</div>
+                    <div style="margin-top:10px;">
+                        <strong>错误:</strong> ${error.message}
+                    </div>
+                `;
+                
+                document.getElementById('recipesList').innerHTML = `
+                    <div class="error">无法加载菜谱列表: ${error.message}</div>
+                `;
+            }
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<style>
+    .register-wrapper {
+        min-height: calc(100vh - 250px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    }
+
+    .register-container {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        max-width: 1400px;
+        width: 100%;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        min-height: 600px;
+    }
+
+    .register-left {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 60px;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .register-left h1 {
+        font-size: 2.8em;
+        font-weight: 700;
+        margin-bottom: 20px;
+        line-height: 1.2;
+    }
+
+    .register-left p {
+        font-size: 1.1em;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        opacity: 0.9;
+    }
+
+    .register-right {
+        padding: 60px;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .register-form {
+        width: 100%;
+    }
+
+    .register-form-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+
+    .register-form-subtitle {
+        color: #718096;
+        margin-bottom: 30px;
+        font-size: 16px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        color: #4a5568;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="password"],
+    .form-group input[type="email"] {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 16px;
+        color: #2d3748;
+        background-color: #fafbfc;
+        box-sizing: border-box;
+        position: relative;
+        z-index: 3;
+        pointer-events: auto;
+        transition: all 0.3s ease;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+    }
+
+    .form-group input[type="text"]:hover,
+    .form-group input[type="password"]:hover,
+    .form-group input[type="email"]:hover {
+        border-color: #cbd5e0;
+        background-color: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group input[type="password"]:focus,
+    .form-group input[type="email"]:focus {
+        border-color: #667eea;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        background-color: #ffffff;
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        z-index: 2;
+        pointer-events: auto;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .register-footer {
+        text-align: center;
+        margin-top: 20px;
+        color: #718096;
+        font-size: 14px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .register-footer a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .register-footer a:hover {
+        color: #764ba2;
+    }
+
+    @media (max-width: 768px) {
+        .register-container {
+            grid-template-columns: 1fr;
+            min-height: auto;
+        }
+
+        .register-left {
+            padding: 40px;
+        }
+
+        .register-right {
+            padding: 40px;
+        }
+    }
+</style>
+
+<div class="register-wrapper">
+    <div class="register-container">
+        <div class="register-left">
+            <h1>加入智能饮食助手</h1>
+            <p>开启您的健康饮食之旅，让营养科学指导您的每一餐。</p>
+        </div>
+
+        <div class="register-right">
+            <form class="register-form" method="post" action="">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <h2 class="register-form-title">创建账户</h2>
+                <p class="register-form-subtitle">开始您的健康之旅</p>
+                
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" placeholder="请输入用户名" required />
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">邮箱</label>
+                    <input type="email" id="email" name="email" placeholder="请输入邮箱" required />
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" placeholder="请输入密码" required />
+                </div>
+                
+                <div class="form-group">
+                    <label for="password2">确认密码</label>
+                    <input type="password" id="password2" name="password2" placeholder="请确认密码" required />
+                </div>
+                
+                <button type="submit" class="btn-register">注册</button>
+                
+                <div class="register-footer">
+                    已有账号？<a href="{{ url_for('login') }}">立即登录</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

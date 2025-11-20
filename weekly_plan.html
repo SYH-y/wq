@@ -1,0 +1,433 @@
+{% extends "base.html" %}
+
+{% block title %}一周膳食计划 - 智能饮食推荐系统{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+    .weekly-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px;
+    }
+    
+    .page-header {
+        margin-bottom: 30px;
+    }
+    
+    .page-header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 8px;
+    }
+    
+    .page-header p {
+        color: #718096;
+        font-size: 16px;
+    }
+    
+    .week-selector {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    
+    .week-selector button {
+        padding: 10px 20px;
+        border: none;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .week-selector button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .week-selector .current-week {
+        flex: 1;
+        font-size: 18px;
+        font-weight: 600;
+        color: #2d3748;
+        text-align: center;
+    }
+    
+    .weekly-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .day-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .day-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+    
+    .day-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        text-align: center;
+    }
+    
+    .day-header.today {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .day-name {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    
+    .day-date {
+        font-size: 12px;
+        opacity: 0.9;
+    }
+    
+    .meals-list {
+        padding: 15px;
+    }
+    
+    .meal-item {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .meal-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    .meal-type {
+        font-size: 11px;
+        color: #718096;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+    
+    .meal-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 4px;
+    }
+    
+    .meal-calories {
+        font-size: 12px;
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .add-meal-btn {
+        width: 100%;
+        padding: 10px;
+        border: 2px dashed #cbd5e0;
+        background: transparent;
+        color: #718096;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    
+    .add-meal-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+    
+    .nutrition-summary {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    
+    .nutrition-summary h3 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 20px;
+    }
+    
+    .nutrition-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+    
+    .nutrition-card {
+        text-align: center;
+        padding: 20px;
+        background: linear-gradient(135deg, #f6f8fb 0%, #ffffff 100%);
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .nutrition-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 5px;
+    }
+    
+    .nutrition-label {
+        font-size: 13px;
+        color: #718096;
+        font-weight: 600;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    .action-buttons button {
+        flex: 1;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(102, 126, 234, 0.1);
+    }
+    
+    @media (max-width: 1200px) {
+        .weekly-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .weekly-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .nutrition-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex">
+    {% include '_sidebar.html' %}
+    
+    <div class="weekly-container" style="margin-left: 280px; width: calc(100% - 280px);">
+        <div class="page-header">
+            <h1>📅 一周膳食计划</h1>
+            <p>提前规划您的每周饮食，健康生活从计划开始</p>
+        </div>
+        
+        <div class="week-selector">
+            <button onclick="previousWeek()">
+                <i class="bi bi-chevron-left"></i> 上一周
+            </button>
+            <div class="current-week" id="currentWeek">
+                2025年11月 第1周
+            </div>
+            <button onclick="nextWeek()">
+                下一周 <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+        
+        <div class="weekly-grid" id="weeklyGrid">
+            <!-- 由 JavaScript 动态生成 -->
+        </div>
+        
+        <div class="nutrition-summary">
+            <h3>📊 本周营养汇总</h3>
+            <div class="nutrition-grid">
+                <div class="nutrition-card">
+                    <div class="nutrition-value">14,580</div>
+                    <div class="nutrition-label">总卡路里 (kcal)</div>
+                </div>
+                <div class="nutrition-card">
+                    <div class="nutrition-value">385g</div>
+                    <div class="nutrition-label">蛋白质</div>
+                </div>
+                <div class="nutrition-card">
+                    <div class="nutrition-value">520g</div>
+                    <div class="nutrition-label">碳水化合物</div>
+                </div>
+                <div class="nutrition-card">
+                    <div class="nutrition-value">280g</div>
+                    <div class="nutrition-label">脂肪</div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="generateWeeklyPlan()">
+                    <i class="bi bi-magic"></i> AI自动生成计划
+                </button>
+                <button class="btn-secondary" onclick="exportPlan()">
+                    <i class="bi bi-download"></i> 导出购物清单
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 示例数据
+const weekData = [
+    {
+        day: '周一',
+        date: '11/03',
+        isToday: true,
+        meals: [
+            { type: '早餐', name: '燕麦粥 + 水煮蛋', calories: 350 },
+            { type: '午餐', name: '番茄炒蛋 + 米饭', calories: 580 },
+            { type: '晚餐', name: '清蒸鲈鱼 + 青菜', calories: 420 }
+        ]
+    },
+    {
+        day: '周二',
+        date: '11/04',
+        isToday: false,
+        meals: [
+            { type: '早餐', name: '全麦面包 + 牛奶', calories: 320 },
+            { type: '午餐', name: '宫保鸡丁 + 米饭', calories: 650 },
+            { type: '晚餐', name: '蔬菜沙拉 + 鸡胸肉', calories: 380 }
+        ]
+    },
+    {
+        day: '周三',
+        date: '11/05',
+        isToday: false,
+        meals: [
+            { type: '早餐', name: '豆浆 + 包子', calories: 380 },
+            { type: '午餐', name: '红烧牛肉 + 米饭', calories: 720 },
+            { type: '晚餐', name: '冬瓜排骨汤', calories: 350 }
+        ]
+    },
+    {
+        day: '周四',
+        date: '11/06',
+        isToday: false,
+        meals: [
+            { type: '早餐', name: '鸡蛋灌饼', calories: 400 },
+            { type: '午餐', name: '麻婆豆腐 + 米饭', calories: 550 },
+            { type: '晚餐', name: '蒸蛋 + 青菜', calories: 300 }
+        ]
+    },
+    {
+        day: '周五',
+        date: '11/07',
+        isToday: false,
+        meals: [
+            { type: '早餐', name: '酸奶 + 水果', calories: 280 },
+            { type: '午餐', name: '鱼香肉丝 + 米饭', calories: 620 },
+            { type: '晚餐', name: '番茄蛋花汤 + 馒头', calories: 340 }
+        ]
+    },
+    {
+        day: '周六',
+        date: '11/08',
+        isToday: false,
+        meals: []
+    },
+    {
+        day: '周日',
+        date: '11/09',
+        isToday: false,
+        meals: []
+    }
+];
+
+function renderWeeklyPlan() {
+    const grid = document.getElementById('weeklyGrid');
+    grid.innerHTML = weekData.map(day => `
+        <div class="day-card">
+            <div class="day-header ${day.isToday ? 'today' : ''}">
+                <div class="day-name">${day.day}</div>
+                <div class="day-date">${day.date}</div>
+            </div>
+            <div class="meals-list">
+                ${day.meals.length > 0 ? day.meals.map(meal => `
+                    <div class="meal-item">
+                        <div class="meal-type">${meal.type}</div>
+                        <div class="meal-name">${meal.name}</div>
+                        <div class="meal-calories">${meal.calories} kcal</div>
+                    </div>
+                `).join('') : ''}
+                <button class="add-meal-btn" onclick="addMeal('${day.day}')">
+                    <i class="bi bi-plus-circle"></i> 添加餐次
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function previousWeek() {
+    alert('切换到上一周（功能开发中）');
+}
+
+function nextWeek() {
+    alert('切换到下一周（功能开发中）');
+}
+
+function addMeal(day) {
+    alert(`为 ${day} 添加餐次（功能开发中）`);
+}
+
+function generateWeeklyPlan() {
+    if (confirm('将为您自动生成本周的健康膳食计划，是否继续？')) {
+        alert('AI正在生成中，请稍候...');
+        // TODO: 调用后端 API 生成计划
+    }
+}
+
+function exportPlan() {
+    alert('导出购物清单功能开发中...');
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded', renderWeeklyPlan);
+</script>
+{% endblock %}
+

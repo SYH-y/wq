@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}饮食推荐 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">个性化饮食推荐</h2>
+<div class="row">
+    <!-- 早餐 -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">早餐</div>
+            <div class="card-body">
+                <h5 class="card-title">活力早餐</h5>
+                <p class="card-text">为您的一天提供充足能量。</p>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">燕麦粥配水果</li>
+                <li class="list-group-item">全麦面包三明治</li>
+                <li class="list-group-item">水煮蛋</li>
+            </ul>
+        </div>
+    </div>
+    <!-- 午餐 -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">午餐</div>
+            <div class="card-body">
+                <h5 class="card-title">均衡午餐</h5>
+                <p class="card-text">营养均衡，保持下午精力充沛。</p>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">烤鸡胸肉沙拉</li>
+                <li class="list-group-item">糙米饭配时蔬</li>
+                <li class="list-group-item">清蒸鱼</li>
+            </ul>
+        </div>
+    </div>
+    <!-- 晚餐 -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">晚餐</div>
+            <div class="card-body">
+                <h5 class="card-title">轻盈晚餐</h5>
+                <p class="card-text">易于消化，有助睡眠。</p>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">蔬菜豆腐汤</li>
+                <li class="list-group-item">蒸南瓜</li>
+                <li class="list-group-item">凉拌黄瓜</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

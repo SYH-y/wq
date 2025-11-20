@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试菜谱图片</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .recipe { margin: 10px 0; padding: 10px; border: 1px solid #ddd; }
+        .recipe img { width: 200px; height: 150px; object-fit: cover; margin-right: 10px; }
+        .info { display: inline-block; vertical-align: top; }
+    </style>
+</head>
+<body>
+    <h1>菜谱图片测试</h1>
+    <div id="recipes"></div>
+
+    <script>
+        fetch('/api/v1/recipes/all')
+            .then(r => r.json())
+            .then(data => {
+                console.log('API返回:', data);
+                if (data.status === 'success') {
+                    const container = document.getElementById('recipes');
+                    data.recipes.slice(0, 20).forEach(recipe => {
+                        const div = document.createElement('div');
+                        div.className = 'recipe';
+                        
+                        const img = document.createElement('img');
+                        img.src = recipe.image || recipe.image_url || '';
+                        img.onerror = function() { this.src = 'https://via.placeholder.com/200x150?text=No+Image'; };
+                        
+                        const info = document.createElement('div');
+                        info.className = 'info';
+                        info.innerHTML = `
+                            <strong>ID:</strong> ${recipe.id}<br>
+                            <strong>名称:</strong> ${recipe.name}<br>
+                            <strong>image:</strong> ${recipe.image || '(空)'}<br>
+                            <strong>image_url:</strong> ${recipe.image_url || '(空)'}
+                        `;
+                        
+                        div.appendChild(img);
+                        div.appendChild(info);
+                        container.appendChild(div);
+                    });
+                }
+            });
+    </script>
+</body>
+</html>
+

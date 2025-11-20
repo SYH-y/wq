@@ -1,0 +1,1028 @@
+{% extends "base.html" %}
+
+{% block title %}个人信息 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<style>
+    .profile-wrapper {
+        min-height: calc(100vh - 300px);
+        padding: 40px;
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    }
+
+    .profile-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .profile-header {
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: 700;
+        margin: 0 auto 20px;
+        border: 4px solid rgba(102, 126, 234, 0.2);
+    }
+
+    .profile-name {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+
+    .profile-email {
+        color: #718096;
+        margin-bottom: 20px;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border-left: 4px solid #667eea;
+    }
+
+    .form-card h3 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-card h3 i {
+        color: #667eea;
+        font-size: 24px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 16px;
+        color: #2d3748;
+        background-color: #fafbfc;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+    }
+
+    .form-group input:hover,
+    .form-group select:hover,
+    .form-group textarea:hover {
+        border-color: #cbd5e0;
+        background-color: #ffffff;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #667eea;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        background-color: #ffffff;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-row.full {
+        grid-template-columns: 1fr;
+    }
+
+    .conditional-field {
+        display: none !important;
+    }
+
+    .conditional-field.show {
+        display: block !important;
+    }
+
+    .tag-input {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        min-height: 44px;
+    }
+
+    .tag {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .tag button {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+        padding: 0;
+        line-height: 1;
+    }
+
+    .tag-input input {
+        border: none;
+        background: none;
+        padding: 4px 0;
+        font-size: 16px;
+        flex: 1;
+        min-width: 100px;
+    }
+
+    .tag-input input:focus {
+        box-shadow: none;
+        border: none;
+    }
+
+    .info-text {
+        font-size: 12px;
+        color: #718096;
+        margin-top: 6px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 40px;
+    }
+
+    .btn {
+        padding: 14px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 2px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+        background: #edf2f7;
+    }
+
+    .help-text {
+        font-size: 13px;
+        color: #a0aec0;
+        margin-top: 6px;
+        line-height: 1.5;
+    }
+
+    .required {
+        color: #f5576c;
+    }
+
+    .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: normal;
+        margin: 0;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border: 1px solid #e9ecef;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .checkbox-item:hover {
+        background: #e9ecef;
+        border-color: #667eea;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        margin: 0;
+        width: 16px;
+        height: 16px;
+        accent-color: #667eea;
+    }
+
+    .checkbox-item input[type="checkbox"]:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    
+    .checkbox-item input[type="checkbox"]:checked + span {
+        color: #667eea;
+        font-weight: 600;
+    }
+
+    /* 缩短页面高度 */
+    .profile-wrapper {
+        min-height: auto;
+        padding: 20px;
+    }
+
+    .form-card {
+        margin-bottom: 15px;
+        padding: 20px;
+    }
+
+    .form-card h3 {
+        margin-bottom: 15px;
+        font-size: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-actions {
+        margin-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .form-row,
+        .form-row.grid-3 {
+            grid-template-columns: 1fr;
+        }
+
+        .checkbox-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .profile-wrapper {
+            padding: 15px;
+        }
+
+        .form-card {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="profile-wrapper">
+    <div class="profile-container">
+        <!-- 用户信息头 -->
+        <div class="profile-header">
+            {% if current_user.avatar_url %}
+            <img id="userAvatar" src="{{ current_user.avatar_url }}" alt="用户头像" class="profile-avatar" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(102, 126, 234, 0.2); background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            {% else %}
+            <div class="profile-avatar" id="userAvatar">U</div>
+            {% endif %}
+            <div class="profile-name" id="userName">用户名</div>
+            <div class="profile-email" id="userEmail">user@example.com</div>
+        </div>
+
+        <!-- 表单 -->
+        <form id="profileForm" method="post" action="/api/v1/users/profile">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            
+
+            <!-- 身体数据 -->
+            <div class="form-card">
+                <h3><i class="bi bi-speedometer2"></i> 身体数据</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age">年龄 <span class="required">*</span></label>
+                        <input type="number" id="age" name="age" min="15" max="100" placeholder="18" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="height">身高(cm) <span class="required">*</span></label>
+                        <input type="number" id="height" name="height" min="140" max="220" placeholder="170" required />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="weight">体重(kg) <span class="required">*</span></label>
+                        <input type="number" id="weight" name="weight" min="30" max="200" step="0.1" placeholder="70" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">性别 <span class="required">*</span></label>
+                        <select id="gender" name="gender" required onchange="toggleFemaleFields(); console.log('Gender changed to:', this.value);">
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 健康目标 -->
+            <div class="form-card">
+                <h3><i class="bi bi-heart-pulse"></i> 健康目标</h3>
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label for="healthGoal">主要健康目标 <span class="required">*</span></label>
+                        <select id="healthGoal" name="health_goal" required onchange="toggleGoalFields()">
+                            <option value="">请选择目标</option>
+                            <option value="lose_weight">减肥瘦身</option>
+                            <option value="gain_weight">增重增肌</option>
+                            <option value="maintain_health">保持健康</option>
+                            <option value="light_diet">清淡饮食</option>
+                            <option value="manage_disease">疾病管理</option>
+                            <option value="boost_immunity">增强免疫</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 体重相关目标 -->
+                <div id="weightGoalFields" class="conditional-field">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="targetWeight">目标体重(kg)</label>
+                            <input type="number" id="targetWeight" name="target_weight" min="30" max="200" step="0.1" placeholder="60" />
+                        </div>
+                        <div class="form-group">
+                            <label for="goalPeriod">目标周期(周)</label>
+                            <input type="number" id="goalPeriod" name="goal_period" min="4" max="52" placeholder="12" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 健康状况 -->
+                <div class="form-row full" style="margin-top: 20px;">
+                    <div class="form-group">
+                        <label for="healthType">健康状况 <span class="required">*</span></label>
+                        <select id="healthType" name="health_type" required onchange="toggleHealthConditions(); toggleFemaleFields();">
+                            <option value="">请选择</option>
+                            <option value="healthy">正常健康</option>
+                            <option value="ill">生病</option>
+                            <option value="pregnancy">孕期</option>
+                            <option value="postpartum">产后</option>
+                            <option value="breastfeeding">哺乳期</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 生病类型细化 -->
+                <div id="illnessFields" class="conditional-field">
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label for="illnessType">生病类型</label>
+                            <select id="illnessType" name="illness_type">
+                                <option value="">请选择</option>
+                                <option value="cold">感冒</option>
+                                <option value="fever">发烧</option>
+                                <option value="gastroenteritis">胃肠炎</option>
+                                <option value="diabetes">糖尿病</option>
+                                <option value="hypertension">高血压</option>
+                                <option value="hyperlipidemia">高血脂</option>
+                                <option value="allergy">过敏</option>
+                                <option value="other">其他</option>
+                            </select>
+                            <div class="help-text">帮助系统推荐更适合的饮食方案</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 女性健康 -->
+            <div id="femaleHealthFields" class="form-card conditional-field">
+                <h3><i class="bi bi-calendar-heart"></i> 女性专属健康</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="menstrualCycleLength">月经周期(天) <span class="required">*</span></label>
+                        <input type="number" id="menstrualCycleLength" name="menstrual_cycle_length" min="20" max="40" placeholder="28" />
+                        <div class="help-text">正常周期为 21-35 天，平均 28 天</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="menstrualDuration">月经持续天数 <span class="required">*</span></label>
+                        <input type="number" id="menstrualDuration" name="menstrual_duration" min="2" max="10" placeholder="5" />
+                        <div class="help-text">正常范围 3-7 天</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="menstrualStartDay">最近一次月经开始日期 <span class="required">*</span></label>
+                        <input type="date" id="menstrualStartDay" name="menstrual_start_date" />
+                        <div class="help-text">用于计算当前月经周期阶段</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="menstrualFlowLevel">月经量</label>
+                        <select id="menstrualFlowLevel" name="menstrual_flow_level">
+                            <option value="">请选择</option>
+                            <option value="light">少量</option>
+                            <option value="normal">正常</option>
+                            <option value="heavy">量多</option>
+                        </select>
+                        <div class="help-text">帮助推荐补铁食物</div>
+                    </div>
+                </div>
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label for="menstrualSymptoms">月经期间症状(可多选)</label>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="menstrual_symptoms" value="dysmenorrhea" /> 痛经
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="menstrual_symptoms" value="pms" /> 经前综合征(PMS)
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="menstrual_symptoms" value="fatigue" /> 容易疲劳
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="menstrual_symptoms" value="mood_swings" /> 情绪波动
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="menstrual_symptoms" value="bloating" /> 腹胀
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="menstrual_symptoms" value="insomnia" /> 睡眠不佳
+                            </label>
+                        </div>
+                        <div class="help-text">用于精准推荐缓解症状的食物</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 孕期/产后/哺乳期健康 -->
+            <div id="pregnancyHealthFields" class="form-card conditional-field">
+                <h3><i class="bi bi-heart-handshake"></i> 孕期专属健康</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pregnancyWeek">孕周(周)</label>
+                        <input type="number" id="pregnancyWeek" name="pregnancy_week" min="1" max="40" placeholder="20" />
+                        <div class="help-text">用于推荐各阶段所需营养</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnancySymptoms">孕期反应</label>
+                        <select id="pregnancySymptoms" name="pregnancy_symptoms">
+                            <option value="">请选择</option>
+                            <option value="none">无明显反应</option>
+                            <option value="mild_nausea">轻微孕吐</option>
+                            <option value="severe_nausea">严重孕吐</option>
+                            <option value="food_aversion">食欲不振</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label for="pregnancyNutritionConcerns">营养关注点</label>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="pregnancy_nutrition_concerns" value="folic_acid" /> 叶酸补充
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="pregnancy_nutrition_concerns" value="iron" /> 铁元素
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="pregnancy_nutrition_concerns" value="calcium" /> 钙质
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="pregnancy_nutrition_concerns" value="protein" /> 蛋白质
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="pregnancy_nutrition_concerns" value="dha" /> DHA
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="pregnancy_nutrition_concerns" value="weight_control" /> 体重控制
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="postpartumHealthFields" class="form-card conditional-field">
+                <h3><i class="bi bi-bandaid"></i> 产后专属健康</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="postpartumWeek">产后周数(周)</label>
+                        <input type="number" id="postpartumWeek" name="postpartum_week" min="1" max="52" placeholder="6" />
+                        <div class="help-text">用于推荐恢复阶段的营养</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="deliveryType">分娩方式</label>
+                        <select id="deliveryType" name="delivery_type">
+                            <option value="">请选择</option>
+                            <option value="vaginal">顺产</option>
+                            <option value="cesarean">剖腹产</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label for="postpartumConcerns">产后关注</label>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="postpartum_concerns" value="recovery" /> 身体恢复
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="postpartum_concerns" value="lactation" /> 促进乳汁分泌
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="postpartum_concerns" value="weight_loss" /> 体重恢复
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="postpartum_concerns" value="mood" /> 产后抑郁防御
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="postpartum_concerns" value="energy" /> 补充精力
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="breastfeedingHealthFields" class="form-card conditional-field">
+                <h3><i class="bi bi-heart-fill"></i> 哺乳期专属健康</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="breastfeedingWeek">哺乳周数(周)</label>
+                        <input type="number" id="breastfeedingWeek" name="breastfeeding_week" min="1" max="104" placeholder="12" />
+                        <div class="help-text">根据阶段推荐不同营养</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="breastfeedingType">喂养方式</label>
+                        <select id="breastfeedingType" name="breastfeeding_type">
+                            <option value="">请选择</option>
+                            <option value="exclusive">纯母乳</option>
+                            <option value="mixed">混合喂养</option>
+                            <option value="primarily_formula">主要人工</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label for="breastfeedingConcerns">哺乳关注</label>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="breastfeeding_concerns" value="milk_supply" /> 乳汁不足
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="breastfeeding_concerns" value="breast_inflammation" /> 乳腺炎防御
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="breastfeeding_concerns" value="nutrition" /> 母乳营养质量
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="breastfeeding_concerns" value="maternal_health" /> 保持母体健康
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="breastfeeding_concerns" value="avoid_allergens" /> 避免过敏原
+                            </label>
+                        </div>
+                        <div class="help-text">选择可能影响婴儿健康的因素</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 生活方式 -->
+            <div class="form-card">
+                <h3><i class="bi bi-cup-hot"></i> 生活方式</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="activityLevel">活动水平 <span class="required">*</span></label>
+                        <select id="activityLevel" name="activity_level" required>
+                            <option value="">请选择</option>
+                            <option value="sedentary">久坐不动(办公族)</option>
+                            <option value="lightly_active">轻度活动(少量运动)</option>
+                            <option value="moderately_active">中度活动(定期运动)</option>
+                            <option value="very_active">很活跃(经常运动)</option>
+                            <option value="extra_active">非常活跃(专业运动员)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cookingSkill">烹饪能力 <span class="required">*</span></label>
+                        <select id="cookingSkill" name="cooking_skill" required>
+                            <option value="">请选择</option>
+                            <option value="low">快手菜(简单快手菜)</option>
+                            <option value="medium">普通(能做常规菜肴)</option>
+                            <option value="high">精通(能做复杂菜肴)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dailyTime">日均可用时间(分钟)</label>
+                        <input type="number" id="dailyTime" name="daily_available_time" min="0" max="480" placeholder="60" />
+                        <div class="help-text">用于准备食物的时间</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="weeklyBudget">周食物预算(元)</label>
+                        <input type="number" id="weeklyBudget" name="weekly_budget" min="0" max="10000" placeholder="200" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- 口味偏好 -->
+            <div class="form-card">
+                <h3><i class="bi bi-heart"></i> 口味偏好</h3>
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label for="tastePreference">主要口味偏好</label>
+                        <select id="tastePreference" name="taste_preference">
+                            <option value="">请选择</option>
+                            <option value="light">清淡</option>
+                            <option value="moderate">适中</option>
+                            <option value="salty">偏咸</option>
+                            <option value="spicy">辛辣</option>
+                            <option value="sweet">甜</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label>喜欢的菜系</label>
+                        <div class="tag-input" id="cuisineInput">
+                            <input type="text" placeholder="输入菜系名称，按回车添加" onkeydown="addTag(event, 'cuisine')" />
+                        </div>
+                        <input type="hidden" id="cuisineHidden" name="preferred_cuisine" />
+                        <div class="help-text">如：川菜、粤菜、北京菜等</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 饮食限制 -->
+            <div class="form-card">
+                <h3><i class="bi bi-slash-circle"></i> 饮食限制</h3>
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label>禁忌食物</label>
+                        <div class="tag-input" id="forbiddenInput">
+                            <input type="text" placeholder="输入食物名称，按回车添加" onkeydown="addTag(event, 'forbidden')" />
+                        </div>
+                        <input type="hidden" id="forbiddenHidden" name="forbidden_foods" />
+                        <div class="help-text">例如：海鲜、花生、牛奶等过敏食物</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> 保存信息
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="window.history.back()">
+                    <i class="bi bi-x-circle"></i> 取消
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        const userName = '{{ current_user.username }}' || currentUser.username || '用户';
+        const userEmail = '{{ current_user.email }}' || currentUser.email || 'user@example.com';
+        const avatarUrl = '{{ current_user.avatar_url if current_user.avatar_url else "" }}';
+        
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userEmail').textContent = userEmail;
+        
+        // 更新头像显示
+        const avatarElement = document.getElementById('userAvatar');
+        if (avatarUrl) {
+            if (avatarElement.tagName === 'IMG') {
+                avatarElement.src = avatarUrl;
+            } else {
+                // 替换为img标签
+                const img = document.createElement('img');
+                img.id = 'userAvatar';
+                img.src = avatarUrl;
+                img.alt = '用户头像';
+                img.className = 'profile-avatar';
+                img.style.cssText = 'width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(102, 126, 234, 0.2); background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);';
+                avatarElement.parentNode.replaceChild(img, avatarElement);
+            }
+        } else {
+            if (avatarElement.tagName === 'IMG') {
+                const div = document.createElement('div');
+                div.id = 'userAvatar';
+                div.className = 'profile-avatar';
+                div.textContent = userName.charAt(0).toUpperCase();
+                avatarElement.parentNode.replaceChild(div, avatarElement);
+            } else {
+                avatarElement.textContent = userName.charAt(0).toUpperCase();
+            }
+        }
+        
+        // 加载用户已保存的数据
+        loadUserProfile();
+        
+        // 初始化女性字段显示
+        toggleFemaleFields();
+    });
+    
+    // 加载用户个人资料数据
+    async function loadUserProfile() {
+        try {
+            const response = await fetch('/api/v1/users/profile');
+            if (response.ok) {
+                const userData = await response.json();
+                console.log('Loaded user data:', userData);
+                
+                // 填充表单字段
+                if (userData.age) document.getElementById('age').value = userData.age;
+                if (userData.height) document.getElementById('height').value = userData.height;
+                if (userData.weight) document.getElementById('weight').value = userData.weight;
+                if (userData.gender) document.getElementById('gender').value = userData.gender;
+                if (userData.activity_level) document.getElementById('activityLevel').value = userData.activity_level;
+                if (userData.health_goal) document.getElementById('healthGoal').value = userData.health_goal;
+                if (userData.health_type) document.getElementById('healthType').value = userData.health_type;
+                if (userData.illness_type) document.getElementById('illnessType').value = userData.illness_type;
+                
+                // 女性健康信息
+                if (userData.menstrual_cycle_length) document.getElementById('menstrualCycleLength').value = userData.menstrual_cycle_length;
+                if (userData.menstrual_duration) document.getElementById('menstrualDuration').value = userData.menstrual_duration;
+                if (userData.menstrual_start_date) document.getElementById('menstrualStartDay').value = userData.menstrual_start_date;
+                if (userData.menstrual_flow_level) document.getElementById('menstrualFlowLevel').value = userData.menstrual_flow_level;
+                
+                // 孕期/产后/哺乳期信息
+                if (userData.pregnancy_week) document.getElementById('pregnancyWeek').value = userData.pregnancy_week;
+                if (userData.postpartum_week) document.getElementById('postpartumWeek').value = userData.postpartum_week;
+                if (userData.breastfeeding_week) document.getElementById('breastfeedingWeek').value = userData.breastfeeding_week;
+                if (userData.delivery_type) document.getElementById('deliveryType').value = userData.delivery_type;
+                if (userData.breastfeeding_type) document.getElementById('breastfeedingType').value = userData.breastfeeding_type;
+                if (userData.pregnancy_symptoms) document.getElementById('pregnancySymptoms').value = userData.pregnancy_symptoms;
+                
+                // 生活方式
+                if (userData.cooking_skill) document.getElementById('cookingSkill').value = userData.cooking_skill;
+                if (userData.daily_available_time) document.getElementById('dailyTime').value = userData.daily_available_time;
+                if (userData.weekly_budget) document.getElementById('weeklyBudget').value = userData.weekly_budget;
+                if (userData.taste_preference) document.getElementById('tastePreference').value = userData.taste_preference;
+                
+                // 文本字段
+                if (userData.preferred_cuisine) document.getElementById('cuisineHidden').value = userData.preferred_cuisine;
+                if (userData.forbidden_foods) document.getElementById('forbiddenHidden').value = userData.forbidden_foods;
+                
+                // 处理多选复选框
+                loadCheckboxData('menstrual_symptoms', userData.menstrual_symptoms);
+                loadCheckboxData('pregnancy_nutrition_concerns', userData.pregnancy_nutrition_concerns);
+                loadCheckboxData('postpartum_concerns', userData.postpartum_concerns);
+                loadCheckboxData('breastfeeding_concerns', userData.breastfeeding_concerns);
+                
+                // 更新头像显示（如果API返回了avatar_url）
+                if (userData.avatar_url) {
+                    const avatarElement = document.getElementById('userAvatar');
+                    if (avatarElement) {
+                        if (avatarElement.tagName === 'IMG') {
+                            avatarElement.src = userData.avatar_url;
+                        } else {
+                            // 替换为img标签
+                            const img = document.createElement('img');
+                            img.id = 'userAvatar';
+                            img.src = userData.avatar_url;
+                            img.alt = '用户头像';
+                            img.className = 'profile-avatar';
+                            img.style.cssText = 'width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(102, 126, 234, 0.2); background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);';
+                            avatarElement.parentNode.replaceChild(img, avatarElement);
+                        }
+                    }
+                }
+                
+                // 重新初始化女性字段显示
+                toggleFemaleFields();
+                toggleGoalFields();
+                toggleHealthConditions();
+            }
+        } catch (error) {
+            console.error('Error loading user profile:', error);
+        }
+    }
+    
+    // 加载复选框数据
+    function loadCheckboxData(fieldName, data) {
+        if (!data) return;
+        
+        const values = data.split(',');
+        values.forEach(value => {
+            const checkbox = document.querySelector(`input[name="${fieldName}"][value="${value.trim()}"]`);
+            if (checkbox) {
+                checkbox.checked = true;
+            }
+        });
+    }
+
+    // 动态显示/隐藏体重相关字段
+    function toggleGoalFields() {
+        const goal = document.getElementById('healthGoal').value;
+        const weightGoalFields = document.getElementById('weightGoalFields');
+        if (goal === 'lose_weight' || goal === 'gain_weight') {
+            weightGoalFields.classList.add('show');
+        } else {
+            weightGoalFields.classList.remove('show');
+        }
+    }
+
+    // 动态显示/隐藏女性健康字段
+    function toggleFemaleFields() {
+        const genderEl = document.getElementById('gender');
+        const healthTypeEl = document.getElementById('healthType');
+        
+        if (!genderEl || !healthTypeEl) {
+            console.error('Required elements not found');
+            return;
+        }
+        
+        const gender = genderEl.value;
+        const healthType = healthTypeEl.value;
+        
+        const femaleFields = document.getElementById('femaleHealthFields');
+        const pregnancyFields = document.getElementById('pregnancyHealthFields');
+        const postpartumFields = document.getElementById('postpartumHealthFields');
+        const breastfeedingFields = document.getElementById('breastfeedingHealthFields');
+        
+        console.log('动态显示:性别=' + gender + ', 健康=' + healthType);
+        
+        if (!femaleFields) {
+            console.error('femaleHealthFields not found');
+            return;
+        }
+        
+        // 女性通用字段
+        if (gender === '女') {
+            femaleFields.style.display = 'block';
+            femaleFields.classList.add('show');
+        } else {
+            femaleFields.style.display = 'none';
+            femaleFields.classList.remove('show');
+            if (pregnancyFields) pregnancyFields.style.display = 'none';
+            if (postpartumFields) postpartumFields.style.display = 'none';
+            if (breastfeedingFields) breastfeedingFields.style.display = 'none';
+            return;
+        }
+        
+        // 孕期/产后/哺乳期字段
+        if (healthType === 'pregnancy') {
+            if (pregnancyFields) pregnancyFields.style.display = 'block';
+            if (postpartumFields) postpartumFields.style.display = 'none';
+            if (breastfeedingFields) breastfeedingFields.style.display = 'none';
+        } else if (healthType === 'postpartum') {
+            if (pregnancyFields) pregnancyFields.style.display = 'none';
+            if (postpartumFields) postpartumFields.style.display = 'block';
+            if (breastfeedingFields) breastfeedingFields.style.display = 'none';
+        } else if (healthType === 'breastfeeding') {
+            if (pregnancyFields) pregnancyFields.style.display = 'none';
+            if (postpartumFields) postpartumFields.style.display = 'none';
+            if (breastfeedingFields) breastfeedingFields.style.display = 'block';
+        } else {
+            if (pregnancyFields) pregnancyFields.style.display = 'none';
+            if (postpartumFields) postpartumFields.style.display = 'none';
+            if (breastfeedingFields) breastfeedingFields.style.display = 'none';
+        }
+    }
+
+    // 动态显示/隐藏健康状况细化字段
+    function toggleHealthConditions() {
+        const healthType = document.getElementById('healthType').value;
+        const illnessFields = document.getElementById('illnessFields');
+        if (healthType === 'ill') {
+            illnessFields.classList.add('show');
+        } else {
+            illnessFields.classList.remove('show');
+        }
+    }
+
+    // 标签输入管理
+    function addTag(event, type) {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        
+        const input = event.target;
+        const value = input.value.trim();
+        if (!value) return;
+
+        const containerId = type === 'cuisine' ? 'cuisineInput' : 'forbiddenInput';
+        const hiddenId = type === 'cuisine' ? 'cuisineHidden' : 'forbiddenHidden';
+        
+        const container = document.getElementById(containerId);
+        const tag = document.createElement('div');
+        tag.className = 'tag';
+        tag.innerHTML = `
+            ${value}
+            <button type="button" onclick="removeTag(this, '${hiddenId}')">×</button>
+        `;
+        
+        container.insertBefore(tag, input.parentNode);
+        input.value = '';
+        updateHiddenInput(hiddenId);
+    }
+
+    function removeTag(button, hiddenId) {
+        button.parentNode.remove();
+        updateHiddenInput(hiddenId);
+    }
+
+    function updateHiddenInput(hiddenId) {
+        const container = hiddenId === 'cuisineHidden' ? 'cuisineInput' : 'forbiddenInput';
+        const tags = document.getElementById(container).querySelectorAll('.tag');
+        const values = Array.from(tags).map(tag => tag.textContent.trim().replace('×', '').trim());
+        document.getElementById(hiddenId).value = values.join(', ');
+    }
+
+    // 表单提交
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData(document.getElementById('profileForm'));
+        const data = Object.fromEntries(formData);
+        
+        // 处理多选复选框
+        const checkboxFields = [
+            'menstrual_symptoms',
+            'pregnancy_nutrition_concerns', 
+            'postpartum_concerns',
+            'breastfeeding_concerns'
+        ];
+        
+        checkboxFields.forEach(fieldName => {
+            const checkboxes = document.querySelectorAll(`input[name="${fieldName}"]:checked`);
+            data[fieldName] = Array.from(checkboxes).map(cb => cb.value).join(',');
+        });
+        
+        try {
+            const response = await fetch('/api/v1/users/profile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            if (result.status === 'success') {
+                alert('信息保存成功！');
+                window.location.href = '/dashboard';
+            } else {
+                alert('保存失败: ' + (result.message || '未知错误'));
+            }
+        } catch (error) {
+            alert('错误: ' + error.message);
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}测试菜谱点击跳转{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 0;">
+    <h1 style="margin-bottom: 30px;">测试菜谱点击跳转</h1>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>测试说明</h5>
+        </div>
+        <div class="card-body">
+            <p>这个页面用于测试菜谱卡片的点击跳转功能。</p>
+            <ul>
+                <li>✅ 如果点击后能跳转到详情页，说明功能正常</li>
+                <li>❌ 如果点击没反应，请查看浏览器控制台（F12）的错误信息</li>
+            </ul>
+            <p><strong>打开浏览器控制台（F12）</strong> 查看点击事件日志。</p>
+        </div>
+    </div>
+
+    <div class="row" id="testGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+            <p style="margin-top: 10px;">加载菜谱数据中...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+    console.log('='.repeat(80));
+    console.log('测试页面：菜谱点击跳转');
+    console.log('='.repeat(80));
+    
+    try {
+        // 获取前10个菜谱
+        const response = await fetch('/api/v1/recipes/all', {
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache',
+                'Pragma': 'no-cache'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('API响应:', data);
+        
+        if (!data.recipes || data.recipes.length === 0) {
+            throw new Error('API返回的菜谱数据为空');
+        }
+        
+        const first10 = data.recipes.slice(0, 10);
+        console.log(`显示前10个菜谱:`, first10.map(r => `${r.id}: ${r.name}`));
+        
+        const grid = document.getElementById('testGrid');
+        grid.innerHTML = first10.map(recipe => {
+            const imgSrc = recipe.image_url || recipe.image || '/static/images/placeholder.jpg';
+            return `
+                <div class="recipe-card" data-recipe-id="${recipe.id}" style="cursor: pointer; border: 2px solid #ddd; border-radius: 10px; overflow: hidden; transition: all 0.2s; background: white;">
+                    <div style="position: relative; height: 180px; overflow: hidden; background: #f0f0f0;">
+                        <img src="${imgSrc}?v=${Date.now()}" 
+                             alt="${recipe.name}" 
+                             style="width: 100%; height: 100%; object-fit: cover;"
+                             onerror="this.src='/static/images/placeholder.jpg'">
+                    </div>
+                    <div style="padding: 15px;">
+                        <h5 class="recipe-title" style="margin: 0 0 10px 0; font-size: 16px; font-weight: 600; color: #333;">${recipe.name}</h5>
+                        <div style="font-size: 13px; color: #666;">
+                            <div>ID: ${recipe.id}</div>
+                            <div>类别: ${recipe.category || '其他'}</div>
+                            <div>烹饪时间: ${recipe.cooking_time || 20}分钟</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        console.log('✅ 菜谱卡片已渲染');
+        
+    } catch (error) {
+        console.error('❌ 加载失败:', error);
+        document.getElementById('testGrid').innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">
+                <i class="bi bi-exclamation-triangle" style="font-size: 48px;"></i>
+                <p style="margin-top: 10px;">加载失败: ${error.message}</p>
+            </div>
+        `;
+    }
+});
+
+// 使用事件委托处理点击
+document.addEventListener('click', function(e) {
+    const card = e.target.closest('.recipe-card');
+    if (card) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const recipeId = card.getAttribute('data-recipe-id');
+        const recipeName = card.querySelector('.recipe-title')?.textContent;
+        
+        console.log('='.repeat(80));
+        console.log('🍽️ 点击了菜谱卡片');
+        console.log(`  ID: ${recipeId}`);
+        console.log(`  名称: ${recipeName}`);
+        
+        if (recipeId) {
+            const url = `/recipe/${recipeId}`;
+            console.log(`  ➡️ 即将跳转到: ${url}`);
+            
+            // 直接跳转
+            window.location.href = url;
+        } else {
+            console.error('  ❌ 错误: 菜谱ID为空');
+        }
+        
+        return false;
+    }
+}, true); // 使用捕获阶段
+
+// 鼠标悬停效果
+document.addEventListener('mouseover', function(e) {
+    const card = e.target.closest('.recipe-card');
+    if (card) {
+        card.style.transform = 'translateY(-4px)';
+        card.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+    }
+});
+
+document.addEventListener('mouseout', function(e) {
+    const card = e.target.closest('.recipe-card');
+    if (card) {
+        card.style.transform = 'translateY(0)';
+        card.style.boxShadow = 'none';
+    }
+});
+</script>
+{% endblock %}
+

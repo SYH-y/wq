@@ -1,0 +1,565 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+{% include '_sidebar.html' %}
+
+<div class="content-area">
+    <div class="section" id="profileSection" style="display:none;">
+        <div class="page-header"><h2><i class="bi bi-person"></i> 个人信息</h2><p>管理您的基本信息和健康目标</p></div>
+        
+        <!-- 身体数据 -->
+        <div class="form-card">
+            <h3>身体数据</h3>
+            <div class="form-row-3">
+                <div class="form-group"><label for="profileAge">年龄 *</label><input type="number" id="profileAge" min="18" max="100" placeholder="18-100"></div>
+                <div class="form-group"><label for="profileHeight">身高(cm) *</label><input type="number" id="profileHeight" min="140" max="220" placeholder="140-220"></div>
+                <div class="form-group"><label for="profileWeight">体重(kg) *</label><input type="number" id="profileWeight" min="30" max="200" placeholder="30-200"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label for="profileGender">性别 *</label><select id="profileGender"><option value="">请选择</option><option value="male">男</option><option value="female">女</option></select></div>
+            </div>
+        </div>
+        
+        <!-- 女性生理期专属字段 -->
+        <div class="form-card" id="femaleFields" style="display: none;">
+            <h3><i class="bi bi-heart-fill"></i> 女性生理期信息</h3>
+            <div class="form-row">
+                <div class="form-group"><label for="menstrualCycle">生理期周期(天)</label><input type="number" id="menstrualCycle" min="20" max="40" placeholder="一般为28天"></div>
+                <div class="form-group"><label for="lastPeriod">最近一次生理期开始日期</label><input type="date" id="lastPeriod"></div>
+            </div>
+            <div class="form-group"><label>生理期特殊需求 (可多选)</label><div class="checkbox-group"><div class="checkbox-item"><input type="checkbox" id="period_1"><label for="period_1">贫血倾向</label></div><div class="checkbox-item"><input type="checkbox" id="period_2"><label for="period_2">容易疲劳</label></div><div class="checkbox-item"><input type="checkbox" id="period_3"><label for="period_3">情绪波动</label></div><div class="checkbox-item"><input type="checkbox" id="period_4"><label for="period_4">皮肤问题</label></div></div></div>
+        </div>
+        
+        <!-- 健康目标 -->
+        <div class="form-card goal-card">
+            <h3>健康目标</h3>
+            <div class="form-group"><label for="profileGoal">选择您的健康目标 *</label><select id="profileGoal" onchange="updateGoal()"><option value="">请选择</option></select></div>
+            <div id="weightGoalFields" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="targetWeight">目标体重(kg)</label>
+                        <input type="number" id="targetWeight" min="30" max="200" placeholder="期望达到的体重">
+                    </div>
+                    <div class="form-group">
+                        <label for="weeklyGoal">每周目标(kg)</label>
+                        <select id="weeklyGoal">
+                            <option value="0.25">0.25kg/周 (温和)</option>
+                            <option value="0.5">0.5kg/周 (适中)</option>
+                            <option value="1">1kg/周 (激进)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 健康状况 -->
+        <div class="form-card">
+            <h3>健康状况</h3>
+            <div class="form-group"><label>您的健康状况 (可多选)</label><div class="checkbox-group" id="healthConditionsContainer">加载中...</div></div>
+        </div>
+        
+        <!-- 经济预算 -->
+        <div class="form-card">
+            <h3>经济预算</h3>
+            <div class="form-group">
+                <label for="profileBudget">您的饮食预算 *</label>
+                <select id="profileBudget"></select>
+            </div>
+        </div>
+        
+        <!-- 生活方式 -->
+        <div class="form-card">
+            <h3>生活方式</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="profileLifestyle">活动强度 *</label>
+                    <select id="profileLifestyle"></select>
+                </div>
+                <div class="form-group">
+                    <label for="profileSleep">睡眠质量</label>
+                    <select id="profileSleep">
+                        <option value="good">良好</option>
+                        <option value="normal">一般</option>
+                        <option value="poor">欠佳</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group"><label for="profileForbidden">禁忌食物(逗号分隔)</label><textarea id="profileForbidden" placeholder="例: 花生, 牛奶, 鸡蛋" rows="2"></textarea></div>
+        </div>
+        
+        <button class="btn-primary" onclick="saveProfile()"><i class="bi bi-check-circle"></i> 保存信息</button>
+    </div>
+
+    <div class="section" id="preferencesSection" style="display:none;">
+        <div class="page-header"><h2><i class="bi bi-heart"></i> 饮食偏好</h2><p>告诉我们您喜欢和不喜欢的食物</p></div>
+        <div class="form-card"><h3>喜欢的食物</h3><div class="form-group"><label for="likedFoods">请输入您喜欢的食物 (逗号分隔)</label><textarea id="likedFoods" placeholder="例: 鸡胸肉, 西兰花, 鸡蛋, 番茄" rows="4"></textarea></div></div>
+        <div class="form-card"><h3>不喜欢的食物</h3><div class="form-group"><label for="dislikedFoods">请输入您不喜欢的食物 (逗号分隔)</label><textarea id="dislikedFoods" placeholder="例: 肥肉, 油炸食品, 糖果" rows="4"></textarea></div></div>
+        <div class="form-card">
+            <h3>用餐习惯</h3>
+            <div class="form-group">
+                <label>一日用餐次数</label>
+                <select id="mealsPerDay">
+                    <option value="3">三餐</option>
+                    <option value="4">三餐+一次加餐</option>
+                    <option value="5">三餐+两次加餐</option>
+                    <option value="6">更多</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="savePreferences()"><i class="bi bi-check-circle"></i> 保存偏好</button>
+    </div>
+
+    <div class="section active" id="generateSection" style="display:block;">
+        <div class="page-header">
+            <h2><i class="bi bi-lightning"></i> 生成个性化菜单</h2>
+            <p>系统会根据您的个人情况，智能生成适合您的饮食方案</p>
+        </div>
+        
+        <div class="menu-generator-container">
+            <h3>快速场景</h3>
+            <div class="quick-scenarios" id="quickScenarios">
+                <!-- 动态加载场景卡片 -->
+            </div>
+
+            <h3>生成选项</h3>
+            <div class="form-card">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>生成天数</label>
+                        <select id="generateDays">
+                            <option value="1">1天</option>
+                            <option value="3">3天</option>
+                            <option value="7" selected>7天</option>
+                            <option value="14">14天</option>
+                            <option value="30">30天</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>每餐预算</label>
+                        <select id="mealBudget">
+                            <option value="budget">10-20元 (经济实惠)</option>
+                            <option value="low">20-35元 (日常)</option>
+                            <option value="medium" selected>35-50元 (适中)</option>
+                            <option value="high">50-80元 (丰盛)</option>
+                            <option value="premium">80元以上 (高端)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>偏好口味</label>
+                        <select id="tastePreference">
+                            <option value="light">清淡少油</option>
+                            <option value="normal" selected>适中</option>
+                            <option value="spicy">重口味</option>
+                            <option value="sweet">偏甜</option>
+                            <option value="sour">偏酸</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>烹饪难度</label>
+                        <select id="cookingSkill">
+                            <option value="beginner">新手 (10分钟)</option>
+                            <option value="intermediate" selected>普通 (20分钟)</option>
+                            <option value="advanced">高级 (30分钟+)</option>
+                            <option value="expert">专家级 (45分钟+)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>个人目标</label>
+                        <select id="userGoal">
+                            <option value="maintain" selected>维持健康</option>
+                            <option value="lose_weight">减重减脂</option>
+                            <option value="gain_weight">增重增肌</option>
+                            <option value="muscle_building">肌肉塑形</option>
+                            <option value="endurance">提高耐力</option>
+                            <option value="strength">增强力量</option>
+                            <option value="flexibility">改善柔韧</option>
+                            <option value="energy">提升精力</option>
+                            <option value="sleep">改善睡眠</option>
+                            <option value="mood">调节情绪</option>
+                            <option value="immune">增强免疫</option>
+                            <option value="brain">健脑益智</option>
+                            <option value="heart">心血管健康</option>
+                            <option value="bone">骨骼健康</option>
+                            <option value="skin">美容养颜</option>
+                            <option value="digestive">改善消化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>菜系偏好</label>
+                        <select id="cuisinePreference">
+                            <option value="mixed" selected>混合菜系</option>
+                            <option value="chinese">中式</option>
+                            <option value="western">西式</option>
+                            <option value="japanese">日式</option>
+                            <option value="korean">韩式</option>
+                            <option value="thai">泰式</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>特殊需求</label>
+                        <select id="specialNeeds">
+                            <option value="none" selected>无特殊需求</option>
+                            <option value="vegetarian">素食</option>
+                            <option value="vegan">纯素</option>
+                            <option value="gluten_free">无麸质</option>
+                            <option value="low_sodium">低钠</option>
+                            <option value="keto">生酮</option>
+                            <option value="diabetic">糖尿病友好</option>
+                            <option value="pregnancy">孕期营养</option>
+                            <option value="lactose_free">无乳糖</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>用餐时间偏好</label>
+                        <select id="mealTiming">
+                            <option value="regular" selected>规律三餐</option>
+                            <option value="intermittent">间歇性断食</option>
+                            <option value="snack">少食多餐</option>
+                            <option value="late_dinner">晚餐较晚</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="generateMenu()" style="margin-top: 20px;">
+                <i class="bi bi-magic"></i> 生成菜单
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 仪表板功能脚本
+    document.addEventListener('DOMContentLoaded', async function() {
+        const sidebarUser = document.getElementById('sidebarUser');
+        if (sidebarUser) {
+            sidebarUser.textContent = '{{ current_user.username }}' || '未登录';
+        }
+
+        // 根据URL参数跳转到指定section
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const section = params.get('section');
+            if (section) {
+                switchSection(section);
+            } else {
+                // 默认显示生成菜单
+                switchSection('generate');
+            }
+        } catch (e) {}
+
+        // 加载快速场景
+        await loadQuickScenarios();
+    });
+
+    function switchSection(sectionName) {
+        // 隐藏所有section
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(section => {
+            section.classList.remove('active');
+            section.style.display = 'none';
+        });
+        
+        // 显示目标section
+        const targetSection = document.getElementById(sectionName + 'Section');
+        if (targetSection) {
+            targetSection.classList.add('active');
+            targetSection.style.display = 'block';
+        }
+        
+        // 更新侧边栏激活状态
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        sidebarItems.forEach(item => item.classList.remove('active'));
+        if (event && event.target) {
+            const item = event.target.closest('.sidebar-item');
+            if (item) item.classList.add('active');
+        }
+    }
+
+    function saveProfile() {
+        alert('个人信息已保存');
+    }
+
+    function savePreferences() {
+        alert('饮食偏好已保存');
+    }
+
+    let selectedScenario = 'balanced';
+
+    async function loadQuickScenarios() {
+        try {
+            const res = await fetch('/api/quick-scenarios');
+            const data = await res.json();
+            const container = document.getElementById('quickScenarios');
+            if (!data || data.status !== 'success') { container.innerHTML = '<p>加载失败，请刷新重试。</p>'; return; }
+            const cards = data.scenarios.map(s => `
+                <div class="scenario-card" data-scenario="${s.id}" onclick="selectScenario('${s.id}', this)">
+                    <h4>${s.name}</h4>
+                    <p>${getScenarioDesc(s.id)}</p>
+                </div>
+            `).join('');
+            container.innerHTML = cards;
+            // 默认选中第一个
+            const first = container.querySelector('.scenario-card');
+            if (first) { first.classList.add('active'); selectedScenario = first.getAttribute('data-scenario'); }
+        } catch(e) {
+            console.error(e);
+            document.getElementById('quickScenarios').innerHTML = '<p>网络错误，请稍后重试。</p>';
+        }
+    }
+
+    function getScenarioDesc(id) {
+        const map = {
+            balanced: '营养全面，荤素搭配',
+            weight_loss: '低热量高蛋白，饱腹减脂',
+            muscle_gain: '高蛋白搭配适量碳水',
+            light_diet: '清淡少油少盐，易消化',
+            quick_office: '10-20分钟快手菜，上班族友好',
+            budget: '经济实惠，性价比高',
+            high_energy: '智能搭配，健康美味',
+            detox: '智能搭配，健康美味',
+            immune: '智能搭配，健康美味',
+            brain_food: '智能搭配，健康美味',
+            heart_health: '智能搭配，健康美味',
+            bone_health: '智能搭配，健康美味',
+            family_feast: '智能搭配，健康美味',
+            student_meal: '智能搭配，健康美味',
+            elderly_care: '智能搭配，健康美味'
+        };
+        return map[id] || '智能搭配，健康美味';
+    }
+
+    function selectScenario(id, el) {
+        selectedScenario = id;
+        document.querySelectorAll('#quickScenarios .scenario-card').forEach(c => c.classList.remove('active'));
+        if (el) el.classList.add('active');
+        
+        // 根据场景自动调整下面的选项
+        updateOptionsForScenario(id);
+    }
+    
+    function updateOptionsForScenario(scenarioId) {
+        const budgetSelect = document.getElementById('mealBudget');
+        const tasteSelect = document.getElementById('tastePreference');
+        const skillSelect = document.getElementById('cookingSkill');
+        const cuisineSelect = document.getElementById('cuisinePreference');
+        const specialSelect = document.getElementById('specialNeeds');
+        
+        // 根据场景设置默认值
+        switch(scenarioId) {
+            case 'weight_loss': // 减脂瘦身
+                if (budgetSelect) budgetSelect.value = 'low';
+                if (tasteSelect) tasteSelect.value = 'light';
+                if (skillSelect) skillSelect.value = 'beginner';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'low_sodium';
+                break;
+            case 'muscle_gain': // 增肌塑形
+                if (budgetSelect) budgetSelect.value = 'high';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'intermediate';
+                if (cuisineSelect) cuisineSelect.value = 'mixed';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'light_diet': // 清淡饮食
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'light';
+                if (skillSelect) skillSelect.value = 'beginner';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'low_sodium';
+                break;
+            case 'quick_office': // 快手便当
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'beginner';
+                if (cuisineSelect) cuisineSelect.value = 'mixed';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'budget': // 经济实惠
+                if (budgetSelect) budgetSelect.value = 'budget';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'beginner';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'high_energy': // 高能量
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'intermediate';
+                if (cuisineSelect) cuisineSelect.value = 'mixed';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'detox': // 排毒养颜
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'light';
+                if (skillSelect) skillSelect.value = 'intermediate';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'vegetarian';
+                break;
+            case 'immune': // 增强免疫
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'intermediate';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'brain_food': // 健脑益智
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'intermediate';
+                if (cuisineSelect) cuisineSelect.value = 'mixed';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'heart_health': // 护心养胃
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'light';
+                if (skillSelect) skillSelect.value = 'beginner';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'low_sodium';
+                break;
+            case 'bone_health': // 强骨补钙
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'intermediate';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'family_feast': // 家庭聚餐
+                if (budgetSelect) budgetSelect.value = 'high';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'intermediate';
+                if (cuisineSelect) cuisineSelect.value = 'mixed';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'student_meal': // 学生营养
+                if (budgetSelect) budgetSelect.value = 'low';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'beginner';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'none';
+                break;
+            case 'elderly_care': // 银发养生
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'light';
+                if (skillSelect) skillSelect.value = 'beginner';
+                if (cuisineSelect) cuisineSelect.value = 'chinese';
+                if (specialSelect) specialSelect.value = 'low_sodium';
+                break;
+            default: // balanced - 均衡营养
+                if (budgetSelect) budgetSelect.value = 'medium';
+                if (tasteSelect) tasteSelect.value = 'normal';
+                if (skillSelect) skillSelect.value = 'intermediate';
+                if (cuisineSelect) cuisineSelect.value = 'mixed';
+                if (specialSelect) specialSelect.value = 'none';
+        }
+    }
+
+    async function generateMenu() {
+        const days = document.getElementById('generateDays').value;
+        const budget = document.getElementById('mealBudget').value;
+        const taste = document.getElementById('tastePreference').value;
+        const skill = document.getElementById('cookingSkill').value;
+        const cuisine = document.getElementById('cuisinePreference').value;
+        const special = document.getElementById('specialNeeds').value;
+        const userGoal = document.getElementById('userGoal').value;
+        const mealTiming = document.getElementById('mealTiming').value;
+        
+        const btn = event?.target?.closest('button');
+        if (btn) { 
+            btn.disabled = true; 
+            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> 正在生成...'; 
+        }
+        
+        try {
+            console.log('发送请求:', { scenario: selectedScenario, days: Number(days), budget, taste, skill, cuisine, special, userGoal, mealTiming });
+            
+            const res = await fetch('/api/menu/generate-quick', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ 
+                    scenario: selectedScenario, 
+                    days: Number(days),
+                    budget: budget,
+                    taste: taste,
+                    skill: skill,
+                    cuisine: cuisine,
+                    special: special,
+                    userGoal: userGoal,
+                    mealTiming: mealTiming
+                })
+            });
+            
+            console.log('响应状态:', res.status);
+            
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+            
+            const data = await res.json();
+            console.log('响应数据:', data);
+            
+            if (data.status === 'success') {
+                // 保存到本地"我的菜单"（按当前登录用户的本地存储标识）
+                const cu = JSON.parse(localStorage.getItem('currentUser') || '{}');
+                const username = cu.username || '{{ current_user.username }}' || 'local';
+                const key = 'myMenus_' + (username || 'local');
+                const myMenus = JSON.parse(localStorage.getItem(key) || '[]');
+                myMenus.push({ 
+                    ...data.menu, 
+                    savedDate: new Date().toLocaleString(),
+                    scenario: selectedScenario,
+                    budget: budget,
+                    taste: taste,
+                    skill: skill,
+                    cuisine: cuisine,
+                    special: special,
+                    userGoal: userGoal,
+                    mealTiming: mealTiming
+                });
+                localStorage.setItem(key, JSON.stringify(myMenus));
+                
+                alert('菜单生成成功！已保存到"我的菜单"');
+                window.location.href = '/my-menus';
+            } else {
+                alert('生成失败: ' + (data.message || '未知错误'));
+            }
+        } catch(e) {
+            console.error('生成菜单错误:', e);
+            alert('网络错误: ' + e.message + '\n请检查网络连接或稍后重试');
+        } finally {
+            if (btn) { 
+                btn.disabled = false; 
+                btn.innerHTML = '<i class="bi bi-magic"></i> 生成菜单'; 
+            }
+        }
+    }
+
+    function updateGoal() {
+        const goalSelect = document.getElementById('profileGoal');
+        const weightGoalFields = document.getElementById('weightGoalFields');
+        if (goalSelect && weightGoalFields) {
+            if (goalSelect.value === 'weight_loss') {
+                weightGoalFields.style.display = 'block';
+            } else {
+                weightGoalFields.style.display = 'none';
+            }
+        }
+    }
+</script>
+{% endblock %}

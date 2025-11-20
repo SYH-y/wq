@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}菜谱详情 - 智能饮食助手{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<div class="container" style="padding:24px 0;">
+    <!-- 返回按钮 -->
+    <div style="margin-bottom:20px;">
+        <a href="{{ url_for('recipe_browse') }}" class="btn btn-outline-primary" style="text-decoration:none;">
+            <i class="bi bi-arrow-left"></i> 返回菜谱列表
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-card">
+                {% if recipe.image_url %}
+                <div style="margin-bottom:20px;">
+                    <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}" style="width:100%;max-height:400px;object-fit:cover;border-radius:10px;">
+                </div>
+                {% endif %}
+                <h2 style="margin-bottom:12px;">{{ recipe.name }}</h2>
+                <p style="color:#777;">类别：{{ recipe.category }} · 菜系：{{ recipe.cuisine }} · 难度：{{ recipe.difficulty }} · 用时：{{ recipe.cooking_time }} 分钟</p>
+                <hr>
+                <h4>配料（详细）</h4>
+                <ul style="list-style:none;padding-left:0;">
+                    {% for ing in recipe.ingredients %}
+                    <li style="padding:8px 0;border-bottom:1px solid #f0f0f0;">
+                        <strong style="color:#667eea;">{{ ing.split(':')[0] if ':' in ing else ing }}</strong>
+                        {% if ':' in ing %}
+                        <span style="color:#666;margin-left:10px;">{{ ing.split(':', 1)[1] }}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                <h4 style="margin-top:16px;">步骤</h4>
+                <ol>
+                    {% for s in recipe.steps %}
+                    <li>{{ s }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-card">
+                <h4>营养信息（估算/100g）</h4>
+                <ul>
+                    <li>热量：{{ '%.0f'|format(recipe.nutrition.calories) }} kcal</li>
+                    <li>蛋白质：{{ '%.1f'|format(recipe.nutrition.protein) }} g</li>
+                    <li>脂肪：{{ '%.1f'|format(recipe.nutrition.fat) }} g</li>
+                    <li>碳水：{{ '%.1f'|format(recipe.nutrition.carbs) }} g</li>
+                </ul>
+                <a class="btn-primary" href="/recipe-browse" style="display:inline-block;margin-top:10px;">返回菜谱列表</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
