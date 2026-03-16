@@ -1,0 +1,83 @@
+﻿
+============================================================
+TABLE: doc_chunks
+============================================================
+列名                           类型                           可空     键      默认值
+--------------------------------------------------------------------------------
+id                           int                          NO     PRI    NULL  auto_increment
+document_id                  int                          NO     MUL    NULL  
+page_number                  int                          YES           NULL  
+chunk_index                  int                          YES           NULL  
+content                      text                         NO            NULL  
+embedding                    json                         YES           NULL  
+token_count                  int                          YES           NULL  
+created_at                   timestamp                    YES           CURRENT_TIMESTAMP  DEFAULT_GENERATED
+
+============================================================
+TABLE: doc_images
+============================================================
+列名                           类型                           可空     键      默认值
+--------------------------------------------------------------------------------
+id                           int                          NO     PRI    NULL  auto_increment
+document_id                  int                          YES    MUL    NULL  
+page_number                  int                          YES           NULL  
+image_index                  int                          YES           NULL  
+image_data                   longblob                     YES           NULL  
+image_ext                    varchar(10)                  YES           NULL  
+
+============================================================
+TABLE: doc_tables
+============================================================
+列名                           类型                           可空     键      默认值
+--------------------------------------------------------------------------------
+id                           int                          NO     PRI    NULL  auto_increment
+document_id                  int                          YES    MUL    NULL  
+page_number                  int                          YES           NULL  
+table_json                   longtext                     YES           NULL  
+
+============================================================
+TABLE: doc_texts
+============================================================
+列名                           类型                           可空     键      默认值
+--------------------------------------------------------------------------------
+id                           int                          NO     PRI    NULL  auto_increment
+document_id                  int                          YES    MUL    NULL  
+page_number                  int                          YES           NULL  
+content                      longtext                     YES           NULL  
+
+============================================================
+TABLE: documents
+============================================================
+列名                           类型                           可空     键      默认值
+--------------------------------------------------------------------------------
+id                           int                          NO     PRI    NULL  auto_increment
+file_name                    varchar(255)                 NO            NULL  
+upload_time                  datetime                     YES           CURRENT_TIMESTAMP  DEFAULT_GENERATED
+total_pages                  int                          YES           NULL  
+pdf_data                     longblob                     YES           NULL  
+doc_year                     varchar(10)                  YES           NULL  
+doc_city                     varchar(50)                  YES           NULL  
+doc_category                 varchar(50)                  YES           NULL  
+
+============================================================
+TABLE: rag_query_logs
+============================================================
+列名                           类型                           可空     键      默认值
+--------------------------------------------------------------------------------
+id                           int                          NO     PRI    NULL  auto_increment
+query_text                   varchar(500)                 YES           NULL  
+result_count                 int                          YES           NULL  
+top_chunk_id                 int                          YES           NULL  
+similarity_score             float                        YES           NULL  
+query_time_ms                int                          YES           NULL  
+created_at                   timestamp                    YES           CURRENT_TIMESTAMP  DEFAULT_GENERATED
+
+============================================================
+行数统计
+============================================================
+  doc_chunks                         183931 行
+  doc_images                         326583 行
+  doc_tables                          37867 行
+  doc_texts                          108919 行
+  documents                            3552 行
+  rag_query_logs                        111 行
